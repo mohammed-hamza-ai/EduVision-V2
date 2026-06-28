@@ -1,0 +1,71 @@
+# Created by venv; see https://docs.python.org/3/library/venv.html
+
+# -------------------------
+# Python
+# -------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Environment Variables
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Python Cache
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# -------------------------
+# Next.js
+# -------------------------
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# -------------------------
+# ChromaDB
+# -------------------------
+chroma_db/
+chromadb/
+*.sqlite3
+
+# -------------------------
+# Uploaded Files
+# -------------------------
+uploads/
+temp/
+tmp/
+
+# -------------------------
+# Misc
+# -------------------------
+*.bak
+*.swp
+
+sprints.txt
+
+__pycache__/

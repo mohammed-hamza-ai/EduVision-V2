@@ -1,0 +1,47 @@
+import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+
+class Settings:
+    """
+    Central configuration for EduVision V2.
+    """
+
+    # ==============================
+    # Gemini Configuration
+    # ==============================
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "")
+
+    # ==============================
+    # Application Configuration
+    # ==============================
+    APP_NAME: str = "EduVision V2"
+    DEBUG: bool = os.getenv("DEBUG", "True").lower() == "true"
+
+    # ==============================
+    # Database Configuration
+    # ==============================
+    CHROMA_DB_PATH: str = os.getenv("CHROMA_DB_PATH", "./database/chroma_db")
+    MEMORY_DB_PATH: str = os.getenv("MEMORY_DB_PATH", "./database/memory_db")
+
+
+settings = Settings()
+
+# ==============================
+# Configuration Validation
+# ==============================
+required_settings = {
+    "GEMINI_API_KEY": settings.GEMINI_API_KEY,
+    "GEMINI_MODEL": settings.GEMINI_MODEL,
+}
+
+missing = [key for key, value in required_settings.items() if not value]
+
+if missing:
+    raise ValueError(
+        f"Missing required environment variables: {', '.join(missing)}"
+    )
