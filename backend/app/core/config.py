@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-
+from core.exceptions import EduVisionError
 # Load environment variables
 load_dotenv()
 
@@ -42,6 +42,7 @@ required_settings = {
 missing = [key for key, value in required_settings.items() if not value]
 
 if missing:
-    raise ValueError(
-        f"Missing required environment variables: {', '.join(missing)}"
+    raise EduVisionError(
+        f"Missing required environment variables: {', '.join(missing)}",
+        status_code=100,
     )

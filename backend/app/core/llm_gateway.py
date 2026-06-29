@@ -1,7 +1,7 @@
 from google import genai
 from google.genai import types
 from core.logger import logger
-
+from schemas.chat import ChatResponse
 from core.config import settings
 
 
@@ -17,7 +17,7 @@ class LLMGateway:
 
         self.model = settings.GEMINI_MODEL
 
-    def generate_response(self, prompt: str) -> str:
+    def generate_response(self, prompt: str) -> ChatResponse:
         """
         Sends a prompt to Gemini and returns the generated response.
         """
@@ -35,10 +35,10 @@ class LLMGateway:
 
             logger.info("Response received from Gemini.")
 
-            return {
-                "response": response.text,
-                "model": self.model,
-            }
+            return ChatResponse(
+                response=response.text,
+                model=self.model,
+            )
 
         except Exception:
             logger.exception("Gemini API Error")

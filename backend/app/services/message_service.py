@@ -1,0 +1,267 @@
+from datetime import UTC, datetime
+from uuid import UUID
+from core.exceptions import EduVisionError
+from models.branch import Branch
+from core.logger import logger
+from models.conversation import Conversation
+from models.message import Message, MessageRole
+from core.constants import (
+    MESSAGE_GRAPH_CORRUPTED_ERROR,
+    BRANCH_NOT_FOUND_ERROR,
+)
+
+class MessageService:
+    """
+    Handles all message graph operations.
+    """
+
+    def _get_branch(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+    ) -> Branch:
+        """
+        Retrieves a branch from a conversation.
+        """
+
+        branch = conversation.branches.get(branch_id)
+
+        if branch is None:
+            logger.error(
+                f"Branch not found: {branch_id}"
+            )
+            raise EduVisionError(
+                BRANCH_NOT_FOUND_ERROR,
+                status_code=404,
+            )
+
+        return branch
+
+
+    def add_message(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+        role: MessageRole,
+        content: str,
+    ) -> Message:
+        """
+        Creates a new message, appends it to the message graph,
+        updates the branch head, and returns the created message.
+        """
+
+        logger.info(f"Adding message to branch: {branch_id}.")
+
+        # Validate graph consistency
+        self._validate_branch_state(
+            conversation,
+            branch_id
+        )
+
+        # Retrieve branch
+        branch = self._get_branch(
+            conversation,
+            branch_id
+        )
+
+        # Determine parent message
+        parent_message_id = branch.head_message_id
+
+        # Create message
+        message = Message(
+            branch_id=branch_id,
+            parent_message_id=parent_message_id,
+            role=role,
+            content=content,
+        )
+
+        # Store message
+        conversation.message_graph[
+            message.message_id
+        ] = message
+
+        logger.debug(
+            "Message appended to message graph."
+        )
+        
+        logger.info(
+            f"Message created: {message.message_id}"
+        )
+
+        # Update branch head
+        self._update_branch_head(
+            conversation,
+            branch_id,
+            message.message_id
+        )
+
+        # Update conversation timestamp
+        conversation.updated_at = datetime.now(UTC)
+
+        logger.debug(
+            "Conversation timestamp updated."
+        )
+
+        logger.info(
+            "Message successfully added."
+        )
+
+        return message
+    
+    
+    def _validate_branch_state(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+    ) -> Branch:
+        """
+        Validates that a branch is in a valid state to accept a new message.
+        """
+
+        logger.debug(
+            f"Validating branch state: {branch_id}"
+        )
+
+        # Retrieve branch (also validates existence)
+        branch = self._get_branch(
+            conversation,
+            branch_id,
+        )
+
+        # Empty branch (first message)
+        if branch.head_message_id is None:
+            logger.debug(
+                "Branch is empty. Ready for first message."
+            )
+            return
+
+        # Validate head message exists
+        if branch.head_message_id not in conversation.message_graph:
+            logger.error(
+                "Branch head not found in message graph."
+            )
+            raise EduVisionError(
+                MESSAGE_GRAPH_CORRUPTED_ERROR,
+                status_code=400,
+            )
+
+        logger.debug(
+            "Branch state validation successful."
+        )
+            
+    
+    def _update_branch_head(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+        message_id: UUID,
+    ) -> None:
+        """
+        Updates the head message of a branch.
+        """
+
+        logger.debug(
+            f"Updating head of branch: {branch_id}"
+        )
+
+        branch = self._get_branch(
+            conversation,
+            branch_id,
+        )
+
+        branch.head_message_id = message_id
+        branch.updated_at = datetime.now(UTC)
+
+        logger.debug(
+            f"Branch head updated to message: {message_id}"
+        )
+        
+        
+    def _traverse_message_graph(
+        self,
+        conversation: Conversation,
+        head_message_id: UUID | None,
+    ) -> list[Message]:
+        """
+        Traverses the message graph starting from the head message
+        and returns the messages in reverse chronological order.
+        """
+
+        logger.debug(
+            f"Traversing message graph from head: {head_message_id}"
+        )
+
+        history: list[Message] = []
+
+        current_message_id = head_message_id
+
+        while current_message_id is not None:
+
+            message = conversation.message_graph.get(
+                current_message_id
+            )
+
+            if message is None:
+                logger.error(
+                    f"Message not found during traversal: {current_message_id}"
+                )
+                raise EduVisionError(
+                    MESSAGE_GRAPH_CORRUPTED_ERROR,
+                    status_code=400,
+                )
+                            
+            history.append(message)
+
+            current_message_id = message.parent_message_id
+
+        logger.debug(
+            f"Traversal completed. Messages traversed: {len(history)}"
+        )
+
+        return history
+    
+    
+    def get_branch_history(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+    ) -> list[Message]:
+        """
+        Returns the complete message history of a branch
+        in chronological order.
+        """
+
+        logger.info(
+            f"Retrieving history for branch: {branch_id}"
+        )
+
+        # Validate branch state
+        self._validate_branch_state(
+            conversation,
+            branch_id,
+        )
+
+        # Retrieve branch
+        branch = self._get_branch(
+            conversation,
+            branch_id,
+        )
+
+        # Traverse message graph
+        history = self._traverse_message_graph(
+            conversation,
+            branch.head_message_id,
+        )
+
+        logger.debug(
+            "Converting history to chronological order."
+        )
+        
+        # Convert to chronological order
+        history.reverse()
+
+        logger.info(
+            f"Retrieved {len(history)} messages."
+        )
+
+        return history

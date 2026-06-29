@@ -1,7 +1,18 @@
 from agents.orchestrator_agent import AIOrchestrator
 from core.logger import logger
 from schemas.chat import ChatResponse
-
+from uuid import UUID
+from core.constants import (
+    CONVERSATION_NOT_FOUND_ERROR,
+)
+from services.branch_manager import BranchManager
+from services.message_service import MessageService
+from models.branch import Branch
+from models.conversation import Conversation
+from storage.conversation_store import conversation_store
+from models.message import MessageRole
+from core.prompt_builder import PromptBuilder
+from core.exceptions import EduVisionError
 
 class ConversationService:
     """
@@ -9,22 +20,280 @@ class ConversationService:
     """
 
     def __init__(self):
+        self.store = conversation_store
+        self.branch_manager = BranchManager()
+        self.message_service = MessageService()
         self.orchestrator = AIOrchestrator()
+        self.prompt_builder = PromptBuilder()
 
-    def process_message(self, user_message: str) -> ChatResponse:
+    def _get_conversation(
+        self,
+        conversation_id: UUID,
+    ) -> Conversation:
+        """
+        Retrieves a conversation from the conversation store.
+        """
+
+        logger.debug(
+            f"Retrieving conversation: {conversation_id}"
+        )
+
+        conversation = self.store.get(
+            conversation_id
+        )
+
+        if conversation is None:
+            logger.error(
+                f"Conversation not found: {conversation_id}"
+            )
+            raise EduVisionError(
+                CONVERSATION_NOT_FOUND_ERROR,
+                status_code=404,
+            )
+
+        return conversation
+    
+
+    def process_message(
+        self,
+        conversation_id: UUID,
+        user_message: str,
+    ) -> ChatResponse:
         """
         Processes a user's message and returns the AI response.
-
-        Args:
-            user_message (str): The user's input.
-
-        Returns:
-            ChatResponse: AI response containing the generated text and model information.
         """
-        logger.info("Processing user message.")
-        
-        response = self.orchestrator.execute(user_message)
 
-        logger.info("Returning AI response.")
+        logger.info("Processing user message.")
+
+        conversation = self._get_conversation(
+            conversation_id
+        )
+
+        branch = self.branch_manager.get_active_branch(
+            conversation
+        )
+
+        logger.debug(
+            f"Using active branch: {branch.branch_id}"
+        )
         
+        logger.debug(
+            "Storing user message."
+        )
+
+        self.message_service.add_message(
+            conversation=conversation,
+            branch_id=branch.branch_id,
+            role=MessageRole.USER,
+            content=user_message,
+        )
+        
+        logger.debug(
+            "Retrieving branch history."
+        )
+
+        history = self.message_service.get_branch_history(
+            conversation,
+            branch.branch_id,
+        )
+
+        prompt = self.prompt_builder.build_prompt(
+            history
+        )
+        
+        logger.debug(
+            "Prompt built from branch history."
+        )
+        
+        response = self.orchestrator.execute(
+            prompt
+        )
+        
+        logger.debug(
+            f"Prompt length: {len(prompt)} characters."
+        )
+        
+        logger.debug(
+            "Storing assistant response."
+        )
+
+        self.message_service.add_message(
+            conversation=conversation,
+            branch_id=branch.branch_id,
+            role=MessageRole.ASSISTANT,
+            content=response.response,
+        )
+        
+        logger.debug(
+            "Persisting conversation."
+        )
+
+        self.store.update(
+            conversation
+        )
+        
+        logger.info("Returning AI response.")
+
         return response
+        
+    
+    def create_conversation(
+        self,
+        title: str | None = None,
+    ) -> Conversation:
+        """
+        Creates a new conversation with its main branch.
+        """
+
+        logger.info(
+            "Creating new conversation."
+        )
+
+        # Create conversation
+        conversation = Conversation()
+
+        # Override default title if provided
+        if title:
+            conversation.title = title
+
+        # Create the main branch
+        main_branch = self.branch_manager.create_main_branch(
+            conversation
+        )
+
+        # Save conversation
+        self.store.save(
+            conversation
+        )
+
+        logger.info(
+            f"Conversation created: {conversation.conversation_id}"
+        )
+
+        return conversation
+    
+    
+    def get_conversation(
+        self,
+        conversation_id: UUID,
+    ) -> Conversation:
+        """
+        Returns a conversation by its ID.
+        """
+
+        logger.info(
+            f"Retrieving conversation: {conversation_id}"
+        )
+
+        conversation = self._get_conversation(
+            conversation_id
+        )
+
+        logger.info(
+            f"Conversation retrieved: {conversation_id}"
+        )
+
+        return conversation
+    
+    def delete_conversation(
+        self,
+        conversation_id: UUID,
+    ) -> None:
+        """
+        Deletes a conversation.
+        """
+
+        logger.info(
+            f"Deleting conversation: {conversation_id}"
+        )
+
+        # Validate conversation exists
+        self._get_conversation(
+            conversation_id
+        )
+
+        # Delete conversation
+        self.store.delete(
+            conversation_id
+        )
+
+        logger.info(
+            f"Conversation deleted: {conversation_id}"
+        )
+        
+    def switch_branch(
+        self,
+        conversation_id: UUID,
+        branch_id: UUID,
+    ) -> Branch:
+        """
+        Switches the active branch of a conversation.
+        """
+
+        logger.info(
+            f"Switching active branch '{branch_id}' "
+            f"for conversation '{conversation_id}'."
+        )
+
+        # Retrieve conversation
+        conversation = self._get_conversation(
+            conversation_id
+        )
+
+        # Switch active branch
+        active_branch = self.branch_manager.switch_branch(
+            conversation,
+            branch_id,
+        )
+
+        # Persist changes
+        self.store.update(
+            conversation
+        )
+
+        logger.info(
+            f"Active branch switched to '{branch_id}' "
+            f"for conversation '{conversation_id}'."
+        )
+
+        return active_branch
+    
+    def fork_branch(
+        self,
+        conversation_id: UUID,
+        parent_branch_id: UUID,
+        fork_message_id: UUID,
+        name: str | None = None,
+    ) -> Branch:
+        """
+        Creates a new branch from an existing branch.
+        """
+
+        logger.info(
+            f"Forking branch '{parent_branch_id}' "
+            f"at message '{fork_message_id}'."
+        )
+
+        # Retrieve conversation
+        conversation = self._get_conversation(
+            conversation_id
+        )
+
+        # Fork branch
+        new_branch = self.branch_manager.fork_branch(
+            conversation=conversation,
+            parent_branch_id=parent_branch_id,
+            fork_message_id=fork_message_id,
+            name=name,
+        )
+
+        # Persist changes
+        self.store.update(
+            conversation
+        )
+
+        logger.info(
+            f"Branch forked successfully: {new_branch.branch_id}"
+        )
+
+        return new_branch

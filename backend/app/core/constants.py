@@ -1,0 +1,14 @@
+"""
+Application-wide constants.
+"""
+
+# Error Messages
+BRANCH_NOT_FOUND_ERROR = "Branch does not exist."
+
+MESSAGE_GRAPH_CORRUPTED_ERROR = (
+    "Message graph is corrupted."
+)
+
+MESSAGE_NOT_FOUND_ERROR = "Message does not exist."
+
+CONVERSATION_NOT_FOUND_ERROR = "Conversation does not exist."
