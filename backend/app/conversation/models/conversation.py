@@ -3,8 +3,8 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, Field
 
-from models.branch import Branch
-from models.message import Message
+from app.conversation.models.branch import Branch
+from app.conversation.models.message import Message
 
 
 class Conversation(BaseModel):

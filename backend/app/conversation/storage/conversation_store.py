@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from models.conversation import Conversation
+from app.conversation.models.conversation import Conversation
 
 
 class ConversationStore:

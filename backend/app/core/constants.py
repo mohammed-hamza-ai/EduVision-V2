@@ -12,3 +12,11 @@ MESSAGE_GRAPH_CORRUPTED_ERROR = (
 MESSAGE_NOT_FOUND_ERROR = "Message does not exist."
 
 CONVERSATION_NOT_FOUND_ERROR = "Conversation does not exist."
+
+MAIN_BRANCH_DELETE_ERROR = (
+    "Main branch cannot be deleted."
+)
+
+ACTIVE_BRANCH_DELETE_ERROR = (
+    "Switch to another branch before deleting it."
+)

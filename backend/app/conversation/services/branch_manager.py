@@ -1,13 +1,16 @@
+from email import message
 from uuid import UUID
-from core.constants import(
+from app.core.constants import(
     BRANCH_NOT_FOUND_ERROR,
     MESSAGE_NOT_FOUND_ERROR,
+    MAIN_BRANCH_DELETE_ERROR,
+    ACTIVE_BRANCH_DELETE_ERROR,
 )
-from core.logger import logger
-from models.branch import Branch
-from models.conversation import Conversation
+from app.core.logger import logger
+from app.conversation.models.branch import Branch
+from app.conversation.models.conversation import Conversation
 from datetime import UTC, datetime
-from core.exceptions import EduVisionError
+from app.core.exceptions import EduVisionError
 
 class BranchManager:
     """
@@ -247,3 +250,48 @@ class BranchManager:
         )
         
         return branch
+    
+    
+    def validate_delete(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+        ) -> None:
+
+        branch = self._get_branch(
+            conversation,
+            branch_id,
+        )
+
+        if branch.parent_branch_id is None:
+            raise EduVisionError(
+                MAIN_BRANCH_DELETE_ERROR,
+                400,
+            )
+
+        if conversation.active_branch_id == branch_id:
+            raise EduVisionError(
+                ACTIVE_BRANCH_DELETE_ERROR,
+                400,
+            )
+            
+    
+    def remove_branch(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+        ) -> None:
+
+        logger.info(
+            f"Removing branch: {branch_id}"
+        )
+
+        conversation.branches.pop(
+            branch_id
+        )
+
+        conversation.updated_at = datetime.now(UTC)
+
+        logger.info(
+            "Branch removed successfully."
+        )

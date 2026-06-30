@@ -1,11 +1,11 @@
 from datetime import UTC, datetime
 from uuid import UUID
-from core.exceptions import EduVisionError
-from models.branch import Branch
-from core.logger import logger
-from models.conversation import Conversation
-from models.message import Message, MessageRole
-from core.constants import (
+from app.core.exceptions import EduVisionError
+from app.conversation.models.branch import Branch
+from app.core.logger import logger
+from app.conversation.models.conversation import Conversation
+from app.conversation.models.message import Message, MessageRole
+from app.core.constants import (
     MESSAGE_GRAPH_CORRUPTED_ERROR,
     BRANCH_NOT_FOUND_ERROR,
 )
@@ -265,3 +265,30 @@ class MessageService:
         )
 
         return history
+    
+    
+    def delete_branch_messages(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+        ) -> None:
+        """
+        Deletes all messages belonging to a branch.
+        """
+
+        logger.info(
+            f"Deleting messages for branch: {branch_id}"
+        )
+
+        messages_to_delete = [
+            message_id
+            for message_id, message in conversation.message_graph.items()
+            if message.branch_id == branch_id
+        ]
+
+        for message_id in messages_to_delete:
+            del conversation.message_graph[message_id]
+
+        logger.info(
+            f"Deleted {len(messages_to_delete)} messages."
+        )

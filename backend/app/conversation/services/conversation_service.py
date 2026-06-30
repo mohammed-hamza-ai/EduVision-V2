@@ -1,18 +1,18 @@
-from agents.orchestrator_agent import AIOrchestrator
-from core.logger import logger
-from schemas.chat import ChatResponse
+from app.ai.orchestrator import AIOrchestrator
+from app.core.logger import logger
+from app.conversation.schemas.chat import ChatResponse
 from uuid import UUID
-from core.constants import (
+from app.core.constants import (
     CONVERSATION_NOT_FOUND_ERROR,
 )
-from services.branch_manager import BranchManager
-from services.message_service import MessageService
-from models.branch import Branch
-from models.conversation import Conversation
-from storage.conversation_store import conversation_store
-from models.message import MessageRole
-from core.prompt_builder import PromptBuilder
-from core.exceptions import EduVisionError
+from app.conversation.services.branch_manager import BranchManager
+from app.conversation.services.message_service import MessageService
+from app.conversation.models.branch import Branch
+from app.conversation.models.conversation import Conversation
+from app.conversation.storage.conversation_store import conversation_store
+from app.conversation.models.message import MessageRole
+from app.ai.prompt_builder import PromptBuilder
+from app.core.exceptions import EduVisionError
 
 class ConversationService:
     """
@@ -297,3 +297,82 @@ class ConversationService:
         )
 
         return new_branch
+    
+    def get_all_conversations(
+            self,
+        ) -> list[Conversation]:
+            """
+            Returns all conversations.
+            """
+
+            logger.info(
+                "Retrieving all conversations."
+            )
+
+            conversations = self.store.list_all()
+
+            logger.info(
+                f"{len(conversations)} conversations retrieved."
+            )
+
+            return conversations
+        
+    
+    def get_branches(
+        self,
+        conversation_id: UUID,
+    ) -> Conversation:
+        """
+        Returns a conversation containing all branches.
+        """
+
+        logger.info(
+            f"Retrieving branches for conversation: {conversation_id}"
+        )
+
+        conversation = self._get_conversation(
+            conversation_id
+        )
+
+        logger.info(
+            f"{len(conversation.branches)} branches retrieved."
+        )
+
+        return conversation
+    
+    
+    def delete_branch(
+        self,
+        conversation_id: UUID,
+        branch_id: UUID,
+    ) -> None:
+        logger.info(
+            f"Deleting branch: {branch_id}"
+        )
+
+        conversation = self._get_conversation(
+            conversation_id
+        )
+
+        self.branch_manager.validate_delete(
+            conversation,
+            branch_id,
+        )
+
+        self.message_service.delete_branch_messages(
+            conversation,
+            branch_id,
+        )
+
+        self.branch_manager.remove_branch(
+            conversation,
+            branch_id,
+        )
+
+        self.store.update(
+            conversation
+        )
+
+        logger.info(
+            "Branch deleted successfully."
+        )

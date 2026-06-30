@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from services.dependencies import conversation_service
-from schemas.chat import ChatRequest, ChatResponse
-from core.logger import logger
+from app.conversation.services.container import conversation_service
+from app.conversation.schemas.chat import ChatRequest, ChatResponse
+from app.core.logger import logger
 
 router = APIRouter()
 

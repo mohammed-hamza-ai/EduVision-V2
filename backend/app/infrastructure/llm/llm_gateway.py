@@ -1,8 +1,8 @@
 from google import genai
 from google.genai import types
-from core.logger import logger
-from schemas.chat import ChatResponse
-from core.config import settings
+from app.core.logger import logger
+from app.conversation.schemas.chat import ChatResponse
+from app.core.config import settings
 
 
 class LLMGateway:

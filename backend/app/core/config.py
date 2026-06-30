@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from core.exceptions import EduVisionError
+from app.core.exceptions import EduVisionError
 # Load environment variables
 load_dotenv()
 

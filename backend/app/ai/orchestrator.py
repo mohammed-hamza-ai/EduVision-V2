@@ -1,7 +1,7 @@
-from core.prompt_builder import PromptBuilder
-from core.llm_gateway import LLMGateway
-from core.logger import logger
-from schemas.chat import ChatResponse
+from app.ai.prompt_builder import PromptBuilder
+from app.infrastructure.llm.llm_gateway import LLMGateway
+from app.core.logger import logger
+from app.conversation.schemas.chat import ChatResponse
 
 class AIOrchestrator:
     """

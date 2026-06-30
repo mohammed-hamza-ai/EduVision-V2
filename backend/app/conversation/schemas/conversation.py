@@ -57,3 +57,35 @@ class SwitchBranchResponse(BaseModel):
     name: str
 
 
+class ConversationSummaryResponse(BaseModel):
+    """
+    Summary of a conversation.
+    """
+
+    conversation_id: UUID
+    title: str | None
+    active_branch_id: UUID
+    created_at: datetime
+    updated_at: datetime
+    branch_count: int
+
+
+class BranchResponse(BaseModel):
+    """
+    Represents a branch in a conversation.
+    """
+
+    branch_id: UUID
+    parent_branch_id: UUID | None
+    fork_message_id: UUID | None
+    head_message_id: UUID | None
+    name: str
+    active: bool
+
+
+class BranchListResponse(BaseModel):
+    """
+    List of conversation branches.
+    """
+
+    branches: list[BranchResponse]

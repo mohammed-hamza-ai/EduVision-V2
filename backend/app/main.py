@@ -1,7 +1,7 @@
 from fastapi import FastAPI
-from api.conversation import router as conversation_router
-from api.chat import router as chat_router
-from core.exceptions import (
+from app.conversation.api.conversation import router as conversation_router
+from app.conversation.api.chat import router as chat_router
+from app.core.exceptions import (
     EduVisionError,
     eduvision_error_handler,
 )

@@ -1,16 +1,19 @@
 from fastapi import APIRouter
 from uuid import UUID
 
-from core.logger import logger
-from schemas.conversation import (
+from app.core.logger import logger
+from app.conversation.schemas.conversation import (
     ConversationRequest,
     ConversationResponse,
     ForkBranchRequest,
     ForkBranchResponse,
     SwitchBranchRequest,
     SwitchBranchResponse,
+    ConversationSummaryResponse,
+    BranchResponse,
+    BranchListResponse,
 )
-from services.dependencies import conversation_service
+from app.conversation.services.container import conversation_service
 
 router = APIRouter()
 
@@ -165,3 +168,113 @@ def switch_branch(
         active_branch_id=branch.branch_id,
         name=branch.name,
     )
+    
+    
+@router.get(
+    "/conversations",
+    response_model=list[
+        ConversationSummaryResponse
+    ],
+)
+def get_all_conversations():
+    """
+    Returns all conversations.
+    """
+
+    logger.info(
+        "GET /conversations request received."
+    )
+
+    conversations = (
+        conversation_service.get_all_conversations()
+    )
+
+    logger.info(
+        "Conversations successfully retrieved."
+    )
+
+    return [
+        ConversationSummaryResponse(
+            conversation_id=conversation.conversation_id,
+            title=conversation.title,
+            active_branch_id=conversation.active_branch_id,
+            created_at=conversation.created_at,
+            updated_at=conversation.updated_at,
+            branch_count=len(
+                conversation.branches
+            ),
+        )
+        for conversation in conversations
+    ]
+    
+    
+@router.get(
+    "/conversation/{conversation_id}/branches",
+    response_model=BranchListResponse,
+)
+def get_branches(
+    conversation_id: UUID,
+):
+    """
+    Returns all branches of a conversation.
+    """
+
+    logger.info(
+        f"GET /conversation/{conversation_id}/branches request received."
+    )
+
+    conversation = (
+        conversation_service.get_conversation(
+            conversation_id
+        )
+    )
+
+    logger.info(
+        "Branches successfully retrieved."
+    )
+
+    return BranchListResponse(
+        branches=[
+            BranchResponse(
+                branch_id=branch.branch_id,
+                parent_branch_id=branch.parent_branch_id,
+                fork_message_id=branch.fork_message_id,
+                head_message_id=branch.head_message_id,
+                name=branch.name,
+                active=(
+                    branch.branch_id
+                    == conversation.active_branch_id
+                ),
+            )
+            for branch in conversation.branches.values()
+        ]
+    )
+    
+    
+@router.delete(
+"/conversation/{conversation_id}/branch/{branch_id}",
+)
+def delete_branch(
+    conversation_id: UUID,
+    branch_id: UUID,
+):
+    """
+    Deletes a branch from a conversation.
+    """
+
+    logger.info(
+        f"DELETE /conversation/{conversation_id}/branch/{branch_id} request received."
+    )
+
+    conversation_service.delete_branch(
+        conversation_id=conversation_id,
+        branch_id=branch_id,
+    )
+
+    logger.info(
+        "Branch successfully deleted."
+    )
+
+    return {
+        "message": "Branch deleted successfully."
+    }
