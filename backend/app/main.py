@@ -5,6 +5,10 @@ from app.core.exceptions import (
     EduVisionError,
     eduvision_error_handler,
 )
+from app.knowledge.api.ingestion import (
+    router as knowledge_router,
+)
+
 app = FastAPI(
     title="EduVision V2"
 )
@@ -16,3 +20,4 @@ app.add_exception_handler(
 
 app.include_router(chat_router)
 app.include_router(conversation_router)
+app.include_router(knowledge_router)

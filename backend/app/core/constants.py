@@ -20,3 +20,7 @@ MAIN_BRANCH_DELETE_ERROR = (
 ACTIVE_BRANCH_DELETE_ERROR = (
     "Switch to another branch before deleting it."
 )
+
+UNSUPPORTED_DOCUMENT_TYPE_ERROR = (
+    "Unsupported document type."
+)
