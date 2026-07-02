@@ -11,6 +11,9 @@ from app.core.logger import logger
 from app.knowledge.services.document_manager import (
     DocumentManager,
 )
+from app.knowledge.builders.knowledge_builder import (
+    KnowledgeBuilder,
+)
 
 router = APIRouter(
     prefix="/knowledge",
@@ -18,7 +21,7 @@ router = APIRouter(
 )
 
 document_manager = DocumentManager()
-
+knowledge_builder = KnowledgeBuilder()
 
 @router.post("/upload")
 async def upload_document(
@@ -55,14 +58,22 @@ async def upload_document(
             buffer,
         )
 
+    # Parse document
     document = (
         document_manager.ingest_document(
             str(file_path)
         )
     )
 
+    # Build knowledge records
+    knowledge_records = (
+        knowledge_builder.build(
+            document
+        )
+    )
+
     logger.info(
-        f"Document uploaded successfully: {file.filename}"
+        f"Knowledge records created: {len(knowledge_records)}"
     )
 
     return {
@@ -70,10 +81,8 @@ async def upload_document(
             document.document_id
         ),
         "filename": document.filename,
-        "title": document.metadata.title,
-        "page_count": document.metadata.page_count,
-        "image_count": len(
-            document.images
+        "knowledge_records": len(
+            knowledge_records
         ),
-        "status": "parsed",
+        "status": "processed",
     }
