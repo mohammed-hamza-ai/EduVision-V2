@@ -44,3 +44,10 @@ class KnowledgeRecord(BaseModel):
     chunk_index: int | None = None
 
     parent_record_id: UUID | None = None
+    
+    summary: str | None = None
+
+    keywords: list[str] = Field(
+        default_factory=list,
+    )
+

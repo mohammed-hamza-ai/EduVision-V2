@@ -43,3 +43,40 @@ class LLMGateway:
         except Exception:
             logger.exception("Gemini API Error")
             raise
+        
+    def generate_text(
+        self,
+        prompt: str,
+        temperature: float = 0.7,
+    ) -> str:
+        """
+        Sends a prompt to Gemini and returns
+        the generated text.
+        """
+
+        try:
+            logger.info(
+                f"Calling model: {self.model}"
+            )
+
+            response = (
+                self.client.models.generate_content(
+                    model=self.model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=temperature,
+                    ),
+                )
+            )
+
+            logger.info(
+                "Text generated successfully."
+            )
+
+            return response.text
+
+        except Exception:
+            logger.exception(
+                "Gemini API Error"
+            )
+            raise

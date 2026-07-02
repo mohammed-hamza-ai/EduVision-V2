@@ -17,7 +17,8 @@ from app.knowledge.builders.chunk_builder import (
     ChunkBuilder,
 )
 from app.core.logger import logger
-
+from app.knowledge.enrichers.summary_enricher import SummaryEnricher
+from app.knowledge.enrichers.keyword_enricher import KeywordEnricher
 
 class KnowledgeBuilder:
     """
@@ -41,6 +42,10 @@ class KnowledgeBuilder:
         )
     
         self.chunk_builder = ChunkBuilder()  
+        
+        self.summary_enricher = SummaryEnricher()
+        
+        self.keyword_enricher = KeywordEnricher()
         
         self.record_builder = (
             KnowledgeRecordBuilder()
@@ -83,5 +88,13 @@ class KnowledgeBuilder:
                 document,
                 sections,
             )
-
+            
+            records = self.summary_enricher.enrich(
+                records,
+            )
+            
+            records = self.keyword_enricher.enrich(
+                records,                                
+            )
+            
             return records
