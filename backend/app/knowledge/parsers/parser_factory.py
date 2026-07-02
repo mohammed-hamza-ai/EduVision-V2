@@ -33,9 +33,6 @@ class ParserFactory:
 
             case ".pdf":
                 return PDFParser()
-            
-            case ".docx":
-                return DOCXParser()
 
             case _:
                 raise EduVisionError(

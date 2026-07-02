@@ -69,3 +69,6 @@ tmp/
 sprints.txt
 
 __pycache__/
+
+data/
+images/

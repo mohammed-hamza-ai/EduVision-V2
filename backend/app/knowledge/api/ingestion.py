@@ -73,7 +73,7 @@ async def upload_document(
     )
 
     logger.info(
-        f"Knowledge records created: {len(knowledge_records)}"
+        f"Knowledge ingestion completed for {file.filename}"
     )
 
     return {
@@ -84,5 +84,6 @@ async def upload_document(
         "knowledge_records": len(
             knowledge_records
         ),
+        "records": knowledge_records,
         "status": "processed",
     }

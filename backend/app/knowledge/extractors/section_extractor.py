@@ -25,7 +25,7 @@ class SectionExtractor:
                     document.pages,
                     start=1,
                 ):
-
+                    
                     sections.append(
                         Section(
                             source_type="page",

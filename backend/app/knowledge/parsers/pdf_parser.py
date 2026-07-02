@@ -7,7 +7,7 @@ from app.knowledge.models.document import Document
 from app.knowledge.models.image import Image
 from app.knowledge.models.metadata import DocumentMetadata
 from app.knowledge.parsers.base_parser import BaseParser
-
+from app.core.logger import logger
 
 class PDFParser(BaseParser):
     """
@@ -41,15 +41,15 @@ class PDFParser(BaseParser):
             for page_number, page in enumerate(pdf):
 
                 # Extract page text
-                pages.append(
-                    page.get_text()
-                )
+                text = page.get_text()
+
+                pages.append(text)
 
                 # Extract page images
                 image_list = page.get_images(
                     full=True
                 )
-
+            
                 for image_index, image in enumerate(image_list):
 
                     xref = image[0]
@@ -93,7 +93,11 @@ class PDFParser(BaseParser):
                             file_path=image_path,
                         )
                     )
-
+            logger.info(
+                    f"Parsed PDF: {len(pages)} pages, "
+                    f"{len(images)} images extracted."
+                )
+            
             pdf_metadata = pdf.metadata
             
             title = pdf_metadata.get("title")

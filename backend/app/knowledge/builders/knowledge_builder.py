@@ -1,3 +1,5 @@
+from venv import logger
+
 from app.knowledge.builders.knowledge_record_builder import (
     KnowledgeRecordBuilder,
 )
@@ -11,6 +13,10 @@ from app.knowledge.models.document import Document
 from app.knowledge.models.knowledge_record import (
     KnowledgeRecord,
 )
+from app.knowledge.builders.chunk_builder import (
+    ChunkBuilder,
+)
+from app.core.logger import logger
 
 
 class KnowledgeBuilder:
@@ -29,44 +35,53 @@ class KnowledgeBuilder:
         self.section_extractor = (
             SectionExtractor()
         )
-
+        
         self.image_mapper = (
             ImageMapper()
         )
-
+    
+        self.chunk_builder = ChunkBuilder()  
+        
         self.record_builder = (
             KnowledgeRecordBuilder()
         )
 
     def build(
-        self,
-        document: Document,
+    self,
+    document: Document,
     ) -> list[KnowledgeRecord]:
-        """
-        Converts a Document into KnowledgeRecords.
-        """
 
-        # Extract logical sections
-        sections = (
-            self.section_extractor.extract(
+            logger.info(
+            "Extracting document sections..."
+            )
+        
+            sections = self.section_extractor.extract(
                 document
             )
-        )
 
-        # Associate images
-        sections = (
-            self.image_mapper.map(
+            
+            logger.info(
+                "Mapping images to sections..."
+            )
+            sections = self.image_mapper.map(
                 document,
                 sections,
             )
-        )
 
-        # Build KnowledgeRecords
-        records = (
-            self.record_builder.build(
+            logger.info(
+            "Chunking document..."
+            )
+            sections = self.chunk_builder.build(      # <- Must be called
+                sections
+            )
+
+            
+            logger.info(
+                "Building knowledge records..."
+            )
+            records = self.record_builder.build(
                 document,
                 sections,
             )
-        )
 
-        return records
+            return records

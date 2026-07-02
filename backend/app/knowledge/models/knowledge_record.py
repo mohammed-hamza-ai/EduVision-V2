@@ -40,3 +40,7 @@ class KnowledgeRecord(BaseModel):
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC),
     )
+    
+    chunk_index: int | None = None
+
+    parent_record_id: UUID | None = None

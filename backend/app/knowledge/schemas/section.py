@@ -22,3 +22,5 @@ class Section(BaseModel):
     images: list[Image] = Field(
         default_factory=list,
     )
+    
+    chunk_index: int | None = None

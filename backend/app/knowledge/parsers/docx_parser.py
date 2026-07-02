@@ -104,7 +104,7 @@ class DOCXParser(BaseParser):
             author=properties.author,
             subject=properties.subject,
             keywords=[],
-            page_count=len(pages),
+            page_count = 1,
             file_size=os.path.getsize(
                 file_path
             ),

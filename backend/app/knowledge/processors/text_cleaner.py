@@ -26,13 +26,11 @@ class TextCleaner:
             "\n",
         )
 
-        # Remove trailing whitespace
+        # Trim whitespace on each line while preserving blank lines
         text = "\n".join(
             line.strip()
             for line in text.splitlines()
-            if line.strip()
         )
-
         # Collapse multiple spaces
         text = re.sub(
             r"[ \t]+",
@@ -42,10 +40,10 @@ class TextCleaner:
 
         # Collapse excessive blank lines
         text = re.sub(
-            r"\n{2,}",
-            "\n\n",
-            text,
-        )
+        r"\n{3,}",
+        "\n\n",
+        text,
+    )
 
         cleaned_text = text.strip()
 
