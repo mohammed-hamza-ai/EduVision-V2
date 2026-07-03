@@ -22,6 +22,9 @@ from app.knowledge.enrichers.keyword_enricher import KeywordEnricher
 from app.knowledge.embedders.knowledge_embedder import (
     KnowledgeEmbedder,
 )
+from app.knowledge.vector_indexer import (
+    VectorIndexer,
+)
 
 class KnowledgeBuilder:
     """
@@ -54,7 +57,7 @@ class KnowledgeBuilder:
             
         self.knowledge_embedder = KnowledgeEmbedder()
             
-        
+        self.vector_indexer = VectorIndexer()
 
     def build(
     self,
@@ -104,6 +107,12 @@ class KnowledgeBuilder:
             
             records = (
                 self.knowledge_embedder.embed(
+                    records
+                )
+            )
+            
+            records = (
+                self.vector_indexer.index(
                     records
                 )
             )

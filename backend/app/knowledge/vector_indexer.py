@@ -1,0 +1,113 @@
+import json
+
+from app.core.logger import (
+    logger,
+)
+from app.infrastructure.vector_db.vector_store import (
+    VectorStore,
+)
+from app.knowledge.models.knowledge_record import (
+    KnowledgeRecord,
+)
+from app.core.dependencies import vector_store
+
+class VectorIndexer:
+    """
+    Indexes KnowledgeRecords in the
+    vector database.
+    """
+
+    def __init__(
+        self,
+    ) -> None:
+        """
+        Initializes the vector indexer.
+        """
+
+        self.vector_store = (
+            vector_store
+        )
+
+    def index(
+        self,
+        knowledge_records: list[KnowledgeRecord],
+    ) -> list[KnowledgeRecord]:
+        """
+        Stores KnowledgeRecords in
+        the vector database.
+        """
+        # --------------------------
+        # Delete previous vectors
+        # --------------------------
+        logger.info(
+            "Clearing vector database..."
+        )
+
+        self.vector_store.clear()
+        # --------------------------
+        # Continue indexing
+        # --------------------------
+        logger.info(
+            "Indexing knowledge records..."
+        )
+
+        ids: list[str] = []
+
+        embeddings: list[list[float]] = []
+
+        documents: list[str] = []
+
+        metadatas: list[dict] = []
+
+        for record in knowledge_records:
+
+            ids.append(
+                str(
+                    record.record_id
+                )
+            )
+
+            embeddings.append(
+                record.embedding
+            )
+
+            documents.append(
+                record.clean_text
+            )
+
+            metadatas.append(
+                {
+                    "record_id": str(record.record_id),
+                    "document_id": str(
+                        record.document_id
+                    ),
+                    "filename": record.filename,
+                    "source_type": record.source_type,
+                    "source_number": record.source_number,
+                    "chunk_index": record.chunk_index,
+                    "summary": record.summary,
+                    "keywords": json.dumps(
+                        record.keywords
+                    ),
+                }
+            )
+
+        self.vector_store.add(
+            ids=ids,
+            embeddings=embeddings,
+            documents=documents,
+            metadatas=metadatas,
+        )
+
+        logger.info(
+            "Indexed %d knowledge records.",
+            len(
+                knowledge_records
+            ),
+        )
+
+        logger.info(
+            "Records in ChromaDB: %d",
+            self.vector_store.count(),
+        )
+        return knowledge_records

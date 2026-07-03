@@ -7,7 +7,9 @@ from app.infrastructure.embeddings.embedding_gateway import (
 from app.knowledge.models.knowledge_record import (
     KnowledgeRecord,
 )
-
+from app.core.dependencies import (
+    embedding_gateway,
+)
 
 class KnowledgeEmbedder:
     """
@@ -22,7 +24,7 @@ class KnowledgeEmbedder:
         """
 
         self.embedding_gateway = (
-            EmbeddingGateway()
+            embedding_gateway
         )
 
     def embed(

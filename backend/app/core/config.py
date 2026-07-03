@@ -29,6 +29,8 @@ class Settings:
     MEMORY_DB_PATH: str = os.getenv("MEMORY_DB_PATH", "./database/memory_db")
     
     EMBEDDING_MODEL = "BAAI/bge-base-en-v1.5"
+    VECTOR_DB_PATH="data/vector_db"
+    VECTOR_COLLECTION_NAME="knowledge_records"
 
 
 settings = Settings()
