@@ -84,6 +84,5 @@ async def upload_document(
         "knowledge_records": len(
             knowledge_records
         ),
-        "records": knowledge_records,
         "status": "processed",
     }

@@ -27,6 +27,8 @@ class Settings:
     # ==============================
     CHROMA_DB_PATH: str = os.getenv("CHROMA_DB_PATH", "./database/chroma_db")
     MEMORY_DB_PATH: str = os.getenv("MEMORY_DB_PATH", "./database/memory_db")
+    
+    EMBEDDING_MODEL = "BAAI/bge-base-en-v1.5"
 
 
 settings = Settings()

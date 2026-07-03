@@ -19,6 +19,9 @@ from app.knowledge.builders.chunk_builder import (
 from app.core.logger import logger
 from app.knowledge.enrichers.summary_enricher import SummaryEnricher
 from app.knowledge.enrichers.keyword_enricher import KeywordEnricher
+from app.knowledge.embedders.knowledge_embedder import (
+    KnowledgeEmbedder,
+)
 
 class KnowledgeBuilder:
     """
@@ -47,9 +50,11 @@ class KnowledgeBuilder:
         
         self.keyword_enricher = KeywordEnricher()
         
-        self.record_builder = (
-            KnowledgeRecordBuilder()
-        )
+        self.record_builder = KnowledgeRecordBuilder()
+            
+        self.knowledge_embedder = KnowledgeEmbedder()
+            
+        
 
     def build(
     self,
@@ -95,6 +100,12 @@ class KnowledgeBuilder:
             
             records = self.keyword_enricher.enrich(
                 records,                                
+            )
+            
+            records = (
+                self.knowledge_embedder.embed(
+                    records
+                )
             )
             
             return records

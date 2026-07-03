@@ -50,4 +50,6 @@ class KnowledgeRecord(BaseModel):
     keywords: list[str] = Field(
         default_factory=list,
     )
+    
+    embedding: list[float] | None = None
 
