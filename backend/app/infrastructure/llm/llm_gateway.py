@@ -55,7 +55,7 @@ class LLMGateway:
         """
 
         try:
-            logger.info(
+            logger.debug(
                 f"Calling model: {self.model}"
             )
 
@@ -69,7 +69,7 @@ class LLMGateway:
                 )
             )
 
-            logger.info(
+            logger.debug(
                 "Text generated successfully."
             )
 

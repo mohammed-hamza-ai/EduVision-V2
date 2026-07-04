@@ -14,9 +14,7 @@ from app.knowledge.services.document_manager import (
 from app.knowledge.builders.knowledge_builder import (
     KnowledgeBuilder,
 )
-from app.knowledge.retrievers.knowledge_retriever import (
-    KnowledgeRetriever,
-)
+
 
 router = APIRouter(
     prefix="/knowledge",
@@ -74,46 +72,12 @@ async def upload_document(
             document
         )
     )
+    
+    # ---------------------------------------------------------
+    # Temporary Keyword Parser Test
+    # ---------------------------------------------------------
 
-        # ----------------------------
-    # Temporary Retrieval Test
-    # ----------------------------
-
-    test_queries = [
-    "muscle of the heart",
-    "lub dub sound",
-    "blood returning from lungs",
-    "blood circulation",
-    ]
-
-    for query in test_queries:
-
-        results = KnowledgeRetriever().retrieve(
-            query=query,
-            top_k=3,
-        )
-
-        print(type(results))
-        print(results)
-
-        logger.info(
-            "Query: %s",
-            query,
-        )
-
-
-        for metadata in results["metadatas"][0]:
-
-            logger.info(
-                "Chunk %d | %s",
-                metadata["chunk_index"],
-                metadata["summary"],
-            )
-
-
-    # ----------------------------
-    # End Temporary Test
-    # ----------------------------
+    # ---------------------------------------------------------
     logger.info(
         f"Knowledge ingestion completed for {file.filename}"
     )

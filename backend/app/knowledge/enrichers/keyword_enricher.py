@@ -27,7 +27,8 @@ class KeywordEnricher:
         self.llm_gateway = (
             LLMGateway()
         )
-
+        
+        
     def enrich(
         self,
         knowledge_records: list[KnowledgeRecord],
@@ -56,6 +57,40 @@ class KeywordEnricher:
                 )
             )
 
+            response = (
+                response.replace(
+                    "```json",
+                    "",
+                )
+                .replace(
+                    "```",
+                    "",
+                )
+                .strip()
+            )
+
+            start = response.find(
+                "{"
+            )
+
+            end = (
+                response.rfind(
+                    "}"
+                )
+                + 1
+            )
+
+            if (
+                start != -1
+                and end > start
+            ):
+
+                response = (
+                    response[
+                        start:end
+                    ]
+                )
+
             try:
 
                 parsed_response = (
@@ -71,7 +106,10 @@ class KeywordEnricher:
                     )
                 )
 
-            except json.JSONDecodeError:
+            except (
+                json.JSONDecodeError,
+                TypeError,
+            ):
 
                 logger.warning(
                     "Failed to parse keywords "

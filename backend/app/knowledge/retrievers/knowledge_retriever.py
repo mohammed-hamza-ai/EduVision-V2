@@ -8,6 +8,12 @@ from app.infrastructure.vector_db.vector_store import (
     VectorStore,
 )
 from app.core.dependencies import vector_store, embedding_gateway
+import json
+from uuid import UUID
+
+from app.knowledge.models.retrieval_result import (
+    RetrievalResult,
+)
 
 class KnowledgeRetriever:
     """
@@ -36,7 +42,7 @@ class KnowledgeRetriever:
         self,
         query: str,
         top_k: int = 5,
-    ):
+    ) -> list[RetrievalResult]:
         """
         Retrieves the most relevant
         knowledge records.
@@ -65,5 +71,52 @@ class KnowledgeRetriever:
                 results["ids"][0]
             ),
         )
+        
+        retrieved_records: list[RetrievalResult] = []
 
-        return results
+        for i in range(
+            len(results["ids"][0])
+        ):
+
+            metadata = (
+                results["metadatas"][0][i]
+            )
+
+            retrieved_records.append(
+                RetrievalResult(
+                    record_id=UUID(
+                        results["ids"][0][i]
+                    ),
+                    document_id=UUID(
+                        metadata["document_id"]
+                    ),
+                    filename=metadata[
+                        "filename"
+                    ],
+                    source_type=metadata[
+                        "source_type"
+                    ],
+                    source_number=metadata[
+                        "source_number"
+                    ],
+                    chunk_index=metadata[
+                        "chunk_index"
+                    ],
+                    clean_text=results[
+                        "documents"
+                    ][0][i],
+                    summary=metadata[
+                        "summary"
+                    ],
+                    keywords=json.loads(
+                        metadata[
+                            "keywords"
+                        ]
+                    ),
+                    distance=results[
+                        "distances"
+                    ][0][i],
+                )
+            )
+
+        return retrieved_records
