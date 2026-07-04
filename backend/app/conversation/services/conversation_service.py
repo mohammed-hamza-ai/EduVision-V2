@@ -97,22 +97,18 @@ class ConversationService:
             branch.branch_id,
         )
 
-        prompt = self.prompt_builder.build_prompt(
-            history
+        logger.info(
+            "Processing conversation request."
         )
-        
-        logger.debug(
-            "Prompt built from branch history."
-        )
-        
+
         response = self.orchestrator.execute(
-            prompt
+            history=history,
         )
-        
-        logger.debug(
-            f"Prompt length: {len(prompt)} characters."
+
+        logger.info(
+            "Conversation response generated."
         )
-        
+                
         logger.debug(
             "Storing assistant response."
         )
