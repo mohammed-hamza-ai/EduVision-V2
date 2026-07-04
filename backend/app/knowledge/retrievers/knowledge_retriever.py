@@ -14,6 +14,7 @@ from uuid import UUID
 from app.knowledge.models.retrieval_result import (
     RetrievalResult,
 )
+from app.core.config import Settings
 
 class KnowledgeRetriever:
     """
@@ -62,6 +63,7 @@ class KnowledgeRetriever:
             self.vector_store.query(
                 embedding=query_embedding,
                 top_k=top_k,
+                collection=Settings.KNOWLEDGE_COLLECTION_NAME,
             )
         )
 

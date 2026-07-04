@@ -3,21 +3,26 @@ from chromadb.api.models.Collection import (
     Collection,
 )
 
+from app.core.config import (
+    settings,
+)
 from app.core.logger import (
     logger,
 )
-from app.core.config import settings
+
 
 class ChromaStore:
     """
-    Handles all interactions with ChromaDB.
+    Handles all interactions
+    with ChromaDB.
     """
 
     def __init__(
         self,
     ) -> None:
         """
-        Initializes the ChromaDB client and collection.
+        Initializes the ChromaDB
+        client.
         """
 
         logger.info(
@@ -26,21 +31,30 @@ class ChromaStore:
 
         self.client = (
             chromadb.PersistentClient(
-                path=settings.VECTOR_DB_PATH
-            )
-        )
-
-        self.collection: Collection = (
-            self.client.get_or_create_collection(
-                name=settings.VECTOR_COLLECTION_NAME,
-                metadata={
-                    "hnsw:space": "cosine",
-                },
+                path=settings.VECTOR_DB_PATH,
             )
         )
 
         logger.info(
             "Connected to ChromaDB."
+        )
+
+    def get_collection(
+        self,
+        collection: str,
+    ) -> Collection:
+        """
+        Returns the requested
+        ChromaDB collection.
+        """
+
+        return (
+            self.client.get_or_create_collection(
+                name=collection,
+                metadata={
+                    "hnsw:space": "cosine",
+                },
+            )
         )
 
     def add(
@@ -49,12 +63,16 @@ class ChromaStore:
         embeddings: list[list[float]],
         documents: list[str],
         metadatas: list[dict],
+        collection: str,
     ) -> None:
         """
-        Stores vectors in ChromaDB.
+        Stores vectors in
+        ChromaDB.
         """
 
-        self.collection.add(
+        self.get_collection(
+            collection
+        ).add(
             ids=ids,
             embeddings=embeddings,
             documents=documents,
@@ -65,69 +83,108 @@ class ChromaStore:
         self,
         embedding: list[float],
         top_k: int,
+        collection: str,
     ):
         """
-        Retrieves the most similar vectors.
+        Retrieves the most
+        similar vectors.
         """
 
-        return self.collection.query(
-            query_embeddings=[
-                embedding
-            ],
-            n_results=top_k,
+        return (
+            self.get_collection(
+                collection
+            ).query(
+                query_embeddings=[
+                    embedding,
+                ],
+                n_results=top_k,
+            )
         )
 
     def delete(
         self,
         ids: list[str],
+        collection: str,
     ) -> None:
         """
-        Deletes vectors from ChromaDB.
+        Deletes vectors from
+        ChromaDB.
         """
 
-        self.collection.delete(
+        self.get_collection(
+            collection
+        ).delete(
             ids=ids,
         )
 
     def count(
         self,
+        collection: str,
     ) -> int:
         """
-        Returns the number of stored vectors.
+        Returns the number of
+        stored vectors.
         """
 
-        return self.collection.count()
-    
+        return (
+            self.get_collection(
+                collection
+            ).count()
+        )
+
     def delete_by_document_id(
         self,
         document_id: str,
+        collection: str,
     ) -> None:
         """
-        Deletes all vectors belonging
-        to a document.
+        Deletes all vectors
+        belonging to a document.
         """
+
         logger.info(
-            "Removing existing vectors for document %s",
+            "Removing existing vectors "
+            "for document %s",
             document_id,
         )
-        self.collection.delete(
+
+        self.get_collection(
+            collection
+        ).delete(
             where={
                 "document_id": document_id,
             },
         )
-        
-    def clear(self) -> None:
+
+    def clear(
+        self,
+        collection: str,
+    ) -> None:
+        """
+        Clears the specified
+        ChromaDB collection.
+        """
 
         logger.info(
             "Clearing ChromaDB collection..."
         )
 
-        ids = self.collection.get()["ids"]
+        chroma_collection = (
+            self.get_collection(
+                collection
+            )
+        )
+
+        ids = (
+            chroma_collection.get()[
+                "ids"
+            ]
+        )
 
         if ids:
 
-            self.collection.delete(
-                ids=ids
+            chroma_collection.delete(
+                ids=ids,
             )
 
         logger.info(

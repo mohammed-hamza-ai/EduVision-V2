@@ -10,6 +10,7 @@ from app.knowledge.models.knowledge_record import (
     KnowledgeRecord,
 )
 from app.core.dependencies import vector_store
+from app.core.config import Settings
 
 class VectorIndexer:
     """
@@ -43,7 +44,7 @@ class VectorIndexer:
             "Clearing vector database..."
         )
 
-        self.vector_store.clear()
+        self.vector_store.clear(collection=Settings.KNOWLEDGE_COLLECTION_NAME)
         # --------------------------
         # Continue indexing
         # --------------------------
@@ -97,6 +98,7 @@ class VectorIndexer:
             embeddings=embeddings,
             documents=documents,
             metadatas=metadatas,
+            collection=Settings.KNOWLEDGE_COLLECTION_NAME,
         )
 
         logger.info(
@@ -108,6 +110,6 @@ class VectorIndexer:
 
         logger.info(
             "Records in ChromaDB: %d",
-            self.vector_store.count(),
+            self.vector_store.count(collection=Settings.KNOWLEDGE_COLLECTION_NAME),
         )
         return knowledge_records

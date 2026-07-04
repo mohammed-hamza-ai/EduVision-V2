@@ -25,6 +25,7 @@ class VectorStore:
         embeddings: list[list[float]],
         documents: list[str],
         metadatas: list[dict],
+        collection: str,
     ) -> None:
         """
         Stores vectors.
@@ -35,12 +36,14 @@ class VectorStore:
             embeddings=embeddings,
             documents=documents,
             metadatas=metadatas,
+            collection=collection,
         )
 
     def query(
         self,
         embedding: list[float],
         top_k: int,
+        collection: str,
     ):
         """
         Retrieves similar vectors.
@@ -49,11 +52,13 @@ class VectorStore:
         return self.store.query(
             embedding=embedding,
             top_k=top_k,
+            collection=collection,
         )
 
     def delete(
         self,
         ids: list[str],
+        collection: str,
     ) -> None:
         """
         Deletes vectors.
@@ -61,20 +66,23 @@ class VectorStore:
 
         self.store.delete(
             ids=ids,
+            collection=collection,
         )
 
     def count(
         self,
+        collection: str,
     ) -> int:
         """
         Returns the number of stored vectors.
         """
 
-        return self.store.count()
+        return self.store.count(collection=collection)
     
     def delete_by_document_id(
         self,
         document_id: str,
+        collection: str,
     ) -> None:
         """
         Deletes all vectors belonging
@@ -82,14 +90,16 @@ class VectorStore:
         """
 
         self.store.delete_by_document_id(
-            document_id
+            document_id=document_id,
+            collection=collection,
         )
         
     def clear(
         self,
+        collection: str,
     ) -> None:
         """
         Clears the vector database.
         """
 
-        self.store.clear()
+        self.store.clear(collection=collection)

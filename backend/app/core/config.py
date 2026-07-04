@@ -32,6 +32,9 @@ class Settings:
     VECTOR_DB_PATH="data/vector_db"
     VECTOR_COLLECTION_NAME="knowledge_records"
 
+    KNOWLEDGE_COLLECTION_NAME = "knowledge"
+
+    MEMORY_COLLECTION_NAME = "memory"
 
 settings = Settings()
 
