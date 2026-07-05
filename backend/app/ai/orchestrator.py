@@ -1,8 +1,8 @@
 from app.ai.prompt_builder import (
     PromptBuilder,
 )
-from app.conversation.models.message import (
-    Message,
+from app.conversation.models.branch import (
+    Branch,
 )
 from app.conversation.schemas.chat import (
     ChatResponse,
@@ -16,12 +16,19 @@ from app.infrastructure.llm.llm_gateway import (
 from app.knowledge.retrievers.knowledge_retriever import (
     KnowledgeRetriever,
 )
+from app.memory.retrievers.memory_retriever import (
+    MemoryRetriever,
+)
+from app.conversation.models.message import (
+    Message,
+)
+from pathlib import Path
 
 
 class AIOrchestrator:
     """
     Coordinates the complete
-    request execution workflow.
+    AI execution workflow.
     """
 
     def __init__(
@@ -32,6 +39,10 @@ class AIOrchestrator:
         orchestrator.
         """
 
+        self.llm_gateway = (
+            LLMGateway()
+        )
+
         self.prompt_builder = (
             PromptBuilder()
         )
@@ -40,52 +51,66 @@ class AIOrchestrator:
             KnowledgeRetriever()
         )
 
-        self.llm_gateway = (
-            LLMGateway()
+        self.memory_retriever = (
+            MemoryRetriever()
         )
 
     def execute(
         self,
         history: list[Message],
+        branch: Branch,
+        query: str,
     ) -> ChatResponse:
         """
         Executes the complete
-        RAG workflow.
+        RAG + Memory workflow.
         """
 
         logger.info(
             "Starting AI orchestration."
         )
 
-        user_query = (
-            history[-1].content
-        )
-
         logger.info(
             "Retrieving relevant knowledge..."
         )
 
-        retrieved_knowledge = (
+        knowledge = (
             self.knowledge_retriever.retrieve(
-                query=user_query,
-                top_k=5,
+                query=query,
             )
         )
 
         logger.info(
-            "Retrieved %d knowledge records.",
-            len(
-                retrieved_knowledge
-            ),
+            "Retrieving relevant memories..."
+        )
+
+        memories = (
+            self.memory_retriever.retrieve(
+                query=query,
+                conversation_id=(
+                    branch.conversation_id
+                ),
+                branch_id=(
+                    branch.branch_id
+                ),
+            )
         )
 
         prompt = (
             self.prompt_builder.build_prompt(
                 history=history,
-                retrieved_knowledge=retrieved_knowledge,
+                retrieved_knowledge=knowledge,
+                retrieved_memories=memories,
             )
         )
 
+        logger.info(
+            "Retrieved %d relevant memories.",
+            len(
+                memories,
+            ),
+        )
+        
         logger.info(
             "Sending prompt to LLM..."
         )

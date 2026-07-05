@@ -35,6 +35,8 @@ class Settings:
     KNOWLEDGE_COLLECTION_NAME = "knowledge"
 
     MEMORY_COLLECTION_NAME = "memory"
+    
+    RECENT_HISTORY_LIMIT = 5  # Number of recent messages to consider in context
 
 settings = Settings()
 

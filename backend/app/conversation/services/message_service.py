@@ -10,6 +10,7 @@ from app.core.constants import (
     BRANCH_NOT_FOUND_ERROR,
 )
 
+
 class MessageService:
     """
     Handles all message graph operations.
@@ -292,3 +293,76 @@ class MessageService:
         logger.info(
             f"Deleted {len(messages_to_delete)} messages."
         )
+        
+    
+    def get_latest_interaction(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+    ) -> tuple[Message, Message]:
+        """
+        Returns the latest completed
+        user-assistant interaction.
+        """
+
+        history = self.get_branch_history(
+            conversation,
+            branch_id,
+        )
+
+        if len(
+            history
+        ) < 2:
+
+            raise ValueError(
+                "Not enough messages to "
+                "build an interaction."
+            )
+
+        user_message = history[-2]
+        assistant_message = history[-1]
+
+        if (
+            user_message.role
+            != MessageRole.USER
+        ):
+
+            raise ValueError(
+                "Latest interaction does "
+                "not begin with a user "
+                "message."
+            )
+
+        if (
+            assistant_message.role
+            != MessageRole.ASSISTANT
+        ):
+
+            raise ValueError(
+                "Latest interaction does "
+                "not end with an assistant "
+                "message."
+            )
+
+        return (
+            user_message,
+            assistant_message,
+        )
+        
+        
+    def get_interaction_count(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+    ) -> int:
+        """
+        Returns the number of completed
+        user-assistant interactions.
+        """
+
+        history = self.get_branch_history(
+            conversation,
+            branch_id,
+        )
+
+        return len(history) // 2

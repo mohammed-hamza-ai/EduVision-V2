@@ -13,7 +13,7 @@ from app.conversation.storage.conversation_store import conversation_store
 from app.conversation.models.message import MessageRole
 from app.ai.prompt_builder import PromptBuilder
 from app.core.exceptions import EduVisionError
-
+from app.memory.services.memory_service import MemoryService
 class ConversationService:
     """
     Handles all conversation-related operations.
@@ -23,6 +23,7 @@ class ConversationService:
         self.store = conversation_store
         self.branch_manager = BranchManager()
         self.message_service = MessageService()
+        self.memory_service = MemoryService()
         self.orchestrator = AIOrchestrator()
         self.prompt_builder = PromptBuilder()
 
@@ -55,28 +56,36 @@ class ConversationService:
     
 
     def process_message(
-        self,
-        conversation_id: UUID,
-        user_message: str,
-    ) -> ChatResponse:
+    self,
+    conversation_id: UUID,
+    user_message: str,
+) -> ChatResponse:
         """
-        Processes a user's message and returns the AI response.
+        Processes a user's message
+        and returns the AI response.
         """
 
-        logger.info("Processing user message.")
-
-        conversation = self._get_conversation(
-            conversation_id
+        logger.info(
+            "Processing user message."
         )
 
-        branch = self.branch_manager.get_active_branch(
-            conversation
+        conversation = (
+            self._get_conversation(
+                conversation_id
+            )
+        )
+
+        branch = (
+            self.branch_manager.get_active_branch(
+                conversation
+            )
         )
 
         logger.debug(
-            f"Using active branch: {branch.branch_id}"
+            "Using active branch: %s",
+            branch.branch_id,
         )
-        
+
         logger.debug(
             "Storing user message."
         )
@@ -87,28 +96,30 @@ class ConversationService:
             role=MessageRole.USER,
             content=user_message,
         )
-        
-        logger.debug(
-            "Retrieving branch history."
-        )
-
-        history = self.message_service.get_branch_history(
-            conversation,
-            branch.branch_id,
-        )
 
         logger.info(
             "Processing conversation request."
         )
 
-        response = self.orchestrator.execute(
-            history=history,
+        history = (
+            self.message_service.get_branch_history(
+                conversation,
+                branch.branch_id,
+            )
+        )
+        
+        response = (
+            self.orchestrator.execute(
+                history=history,
+                branch=branch,
+                query=user_message,
+            )
         )
 
         logger.info(
             "Conversation response generated."
         )
-                
+
         logger.debug(
             "Storing assistant response."
         )
@@ -119,7 +130,33 @@ class ConversationService:
             role=MessageRole.ASSISTANT,
             content=response.response,
         )
-        
+
+        logger.debug(
+            "Creating long-term memory."
+        )
+
+        user_message, assistant_message = (
+            self.message_service.get_latest_interaction(
+                conversation=conversation,
+                branch_id=branch.branch_id,
+            )
+        )
+
+        interaction_index = (
+            self.message_service.get_interaction_count(
+                conversation=conversation,
+                branch_id=branch.branch_id,
+            )
+        )
+
+        self.memory_service.process_interaction(
+            conversation_id=conversation.conversation_id,
+            branch_id=branch.branch_id,
+            interaction_index=interaction_index,
+            user_message=user_message,
+            assistant_message=assistant_message,
+        )
+
         logger.debug(
             "Persisting conversation."
         )
@@ -127,8 +164,10 @@ class ConversationService:
         self.store.update(
             conversation
         )
-        
-        logger.info("Returning AI response.")
+
+        logger.info(
+            "Returning AI response."
+        )
 
         return response
         

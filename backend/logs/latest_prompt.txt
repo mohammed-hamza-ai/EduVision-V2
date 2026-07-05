@@ -1,0 +1,270 @@
+You are EduVision, an AI educational assistant.
+
+Answer the user's question using the retrieved knowledge whenever possible.
+If the retrieved knowledge is insufficient, clearly state that the information is unavailable instead of hallucinating.
+
+========================================
+Retrieved Knowledge
+========================================
+
+Knowledge 1
+Document: heart.pdf
+Source Number: 7
+Chunk: 1
+Summary:
+{
+    "summary": "Heart sounds are the rhythmic noises produced by the cardiac cycle, with the first sound (“lub”) occurring at the beginning of systole due to the closure of the mitral and tricuspid valves. The second sound (“dup”) is a higher-pitched noise caused by the closure of the aortic and pulmonary valves at the end of systole. A third sound may occur during early diastole, likely resulting from ventricular wall vibrations, while a fourth sound is associated with atrial contraction and blood impact against the ventricular wall. These sounds provide diagnostic information regarding the mechanical function of the four-chambered heart."
+}
+
+Keywords:
+heart sounds, systole, diastole, mitral valve, tricuspid valve, aortic valve, pulmonary valve, ventricular contraction, cardiac cycle, atrial contraction, ventricular wall
+
+Content:
+heartCross section of a four-chambered heart.
+The rhythmic noises accompanying heartbeat are called heart sounds. Normally, two
+distinct sounds are heard through the stethoscope: a low, slightly prolonged “lub”
+(first sound) occurring at the beginning of ventricular contraction, or systole, and
+produced by closure of the mitral and tricuspid valves, and a sharper, higher-pitched
+“dup” (second sound), caused by closure of aortic and pulmonary valves at the end
+of systole. Occasionally audible in normal hearts is a third soft, low-pitched sound
+coinciding with early diastole and thought to be produced by vibrations of the
+ventricular wall. A fourth sound, also occurring during diastole, is revealed by graphic
+methods but is usually inaudible in normal subjects; it is believed to be the result of
+atrial contraction and the impact of blood, expelled from the atria, against the
+ventricular wall.
+Explore Britannica Premium!
+The trusted destination for professionals, college students, and lifelong
+learners.
+
+----------------------------------------
+
+Knowledge 2
+Document: heart.pdf
+Source Number: 7
+Chunk: 2
+Summary:
+Heart murmurs are identified as soft swishing or hissing sounds that occur following the normal sounds of cardiac activity. These sounds may indicate that blood is leaking through an imperfectly closed heart valve. Consequently, the presence of heart murmurs can serve as a diagnostic signal for underlying cardiovascular conditions.
+
+Keywords:
+heart murmurs, cardiac activity, heart valve, cardiovascular conditions, diagnostic signal, blood flow
+
+Content:
+Heart “murmurs” may be readily heard by a physician as soft swishing or hissing
+sounds that follow the normal sounds of heart action. Murmurs may indicate that
+blood is leaking through an imperfectly closed valve and may signal the presence of
+
+----------------------------------------
+
+Knowledge 3
+Document: heart.pdf
+Source Number: 2
+Chunk: 1
+Summary:
+2 of 2
+
+Keywords:
+
+
+Content:
+2 of 2
+
+----------------------------------------
+
+Knowledge 4
+Document: heart.pdf
+Source Number: 3
+Chunk: 1
+Summary:
+The human heart functions as a dual-pump system that propels blood through two distinct circulatory circuits. Deoxygenated blood enters the right atrium via the superior and inferior vena cava, passes through the tricuspid valve into the right ventricle, and is pumped to the lungs through the pulmonary artery for gas exchange. Oxygenated blood returns to the left atrium through the pulmonary veins, completing the circuit. Specialized heart valves ensure unidirectional blood flow and maintain the necessary pressure for effective circulation.
+
+Keywords:
+cardiovascular system, right atrium, left atrium, superior vena cava, inferior vena cava, tricuspid valve, pulmonary artery, pulmonary veins, right ventricle, circulatory circuits, gas exchange, oxygenated blood, deoxygenated blood
+
+Content:
+The human heart and cardiovascular system explainedThe heart, located
+between the lungs, powers the circulatory system.
+See all videos for this article
+The heart, although a single organ, can be considered as two pumps
+that propel blood through two different circuits. The right atrium receives venous
+blood from the head, chest, and arms via the large vein called the superior vena
+cava and receives blood from the abdomen, pelvic region, and legs via the inferior
+vena cava. Blood then passes through the tricuspid valve to the right ventricle, which
+propels it through the pulmonary artery to the lungs. In the lungs venous blood
+comes in contact with inhaled air, picks up oxygen, and loses carbon dioxide.
+Oxygenated blood is returned to the left atrium through the pulmonary veins. Valves
+in the heart allow blood to flow in one direction only and help maintain the pressure
+required to pump the blood.
+
+----------------------------------------
+
+Knowledge 5
+Document: heart.pdf
+Source Number: 1
+Chunk: 1
+Summary:
+The heart is an organ that functions as a pump to circulate blood, evolving from simple tubular structures in invertebrates to complex multi-chambered systems in vertebrates. In humans, mammals, and birds, the heart is a four-chambered double pump located between the lungs, resting on the diaphragm. The heart wall is composed of the myocardium, covered externally by the pericardium and lined internally by the endocardium. Anatomically, the heart is divided into a right and left side, each containing an upper receiving chamber known as an atrium and a lower pumping chamber called a ventricle.
+
+Keywords:
+myocardium, pericardium, endocardium, atrium, ventricle, circulatory system, diaphragm, four-chambered heart, mammalian heart, blood circulation
+
+Content:
+heart, organ that serves as a pump to circulate the blood. It may be a straight tube,
+as in spiders and annelid worms, or a somewhat more elaborate structure with one
+or more receiving chambers (atria) and a main pumping chamber (ventricle), as in
+mollusks. In fishes the heart is a folded tube, with three or four enlarged areas that
+correspond to the chambers in the mammalian heart. In animals with lungs—
+amphibians, reptiles, birds, and mammals—the heart shows various stages
+of evolution from a single to a double pump that circulates blood (1) to the lungs and
+(2) to the body as a whole.
+In humans and other mammals and in birds, the heart is a four-chambered double
+pump that is the centre of the circulatory system. In humans it is situated between
+the two lungs and slightly to the left of centre, behind the breastbone; it rests on
+the diaphragm, the muscular partition between the chest and the abdominal cavity.
+The heart consists of several layers of a tough muscular wall, the myocardium. A thin
+layer of tissue, the pericardium, covers the outside, and another layer,
+the endocardium, lines the inside. The heart cavity is divided down the middle into a
+right and a left heart, which in turn are subdivided into two chambers. The upper
+chamber is called an atrium (or auricle), and the lower chamber is called a ventricle.
+The two atria act as receiving chambers for blood entering the heart; the more
+muscular ventricles pump the blood out of the heart.
+
+Britannica Quiz
+Facts You Should Know: The Human Body Quiz
+
+----------------------------------------
+
+========================================
+Retrieved Memories
+========================================
+
+Memory 1
+Interaction: 2
+Summary:
+The user requested an explanation of cardiac function. The assistant described the heart as a four-chambered double pump, detailing pulmonary circulation (right side) and systemic circulation (left side). Key structures identified include the atria, ventricles, vena cava, pulmonary arteries/veins, and various valves ensuring unidirectional flow. The assistant explained that heart sounds result from valve closure during systole. Technical components defined include the myocardium, pericardium, and endocardium. The explanation concluded that atria serve as receiving chambers, while ventricles act as primary pumps, maintaining circulation through coordinated pressure and valve mechanisms.
+
+Memory:
+Summary:
+The user requested an explanation of cardiac function. The assistant described the heart as a four-chambered double pump, detailing pulmonary circulation (right side) and systemic circulation (left side). Key structures identified include the atria, ventricles, vena cava, pulmonary arteries/veins, and various valves ensuring unidirectional flow. The assistant explained that heart sounds result from valve closure during systole. Technical components defined include the myocardium, pericardium, and endocardium. The explanation concluded that atria serve as receiving chambers, while ventricles act as primary pumps, maintaining circulation through coordinated pressure and valve mechanisms.
+
+Interaction:
+User: can u please explain to me how the heart works?
+
+Assistant: Hello! I would be happy to explain how the heart works.
+
+The human heart functions as a powerful, four-chambered double pump that circulates blood throughout the body. It is located between the lungs and rests on the diaphragm. To understand how it works, it is best to look at it as two separate sides—the right and the left—that move blood through two distinct circulatory circuits.
+
+### The Right Side: Pulmonary Circulation
+The right side of the heart is responsible for receiving deoxygenated blood from the body and sending it to the lungs to pick up oxygen.
+1. **Receiving:** Deoxygenated blood enters the **right atrium** via two large veins: the **superior vena cava** (from the head, chest, and arms) and the **inferior vena cava** (from the abdomen, pelvic region, and legs).
+2. **Transfer:** The blood passes through the **tricuspid valve** into the **right ventricle**.
+3. **Pumping:** The right ventricle pumps the blood through the **pulmonary artery** to the lungs, where the blood releases carbon dioxide and picks up oxygen.
+
+### The Left Side: Systemic Circulation
+The left side of the heart receives the oxygenated blood from the lungs and pumps it out to the rest of the body.
+1. **Receiving:** Oxygenated blood returns from the lungs to the **left atrium** through the **pulmonary veins**.
+2. **Pumping:** From the left atrium, the blood moves into the **left ventricle**, which pumps the oxygen-rich blood out to the rest of the body.
+
+### Important Mechanisms
+* **Valves:** The heart contains valves that ensure blood flows in one direction only. This is critical for maintaining the pressure necessary for effective circulation.
+* **Heart Sounds:** The "lub-dup" sounds you hear through a stethoscope are caused by these valves closing. The "lub" occurs at the start of ventricular contraction (systole) due to the closure of the mitral and tricuspid valves, while the "dup" occurs at the end of systole due to the closure of the aortic and pulmonary valves.
+* **Structure:** The heart is made of a tough muscular wall called the **myocardium**, which is covered externally by the **pericardium** and lined internally by the **endocardium**.
+
+In short, the atria act as receiving chambers, while the more muscular ventricles act as the primary pumps that drive circulation. 
+
+Do you have any specific questions about these processes or the anatomy of the heart?
+
+----------------------------------------
+
+Memory 2
+Interaction: 1
+Summary:
+The user initiated a session with EduVision to learn about the heart and the cardiovascular system. The assistant established its role as an educational aid focused on these topics, inviting the user to specify their learning needs regarding cardiovascular anatomy and physiology. No specific questions were posed during this initial interaction, but the session set a clear scope for future inquiries concerning the structure and function of the human heart and circulatory system.
+
+Memory:
+Summary:
+The user initiated a session with EduVision to learn about the heart and the cardiovascular system. The assistant established its role as an educational aid focused on these topics, inviting the user to specify their learning needs regarding cardiovascular anatomy and physiology. No specific questions were posed during this initial interaction, but the session set a clear scope for future inquiries concerning the structure and function of the human heart and circulatory system.
+
+Interaction:
+User: hi
+
+Assistant: Hello! I am EduVision, your AI educational assistant. How can I help you learn about the heart and the cardiovascular system today?
+
+----------------------------------------
+
+Memory 3
+Interaction: 3
+Summary:
+The user inquired about the functional relationship between veins and arteries within the circulatory system. The assistant explained that these vessels form a closed-loop system where the heart acts as a central pump. Arteries typically transport oxygenated blood away from the heart to body tissues, while veins facilitate the return of deoxygenated blood to the heart. Key exceptions include the pulmonary artery and pulmonary veins, which reverse these oxygenation roles to enable gas exchange in the lungs. Together, these vessels maintain unidirectional blood flow, ensuring continuous nutrient delivery and waste removal throughout the body.
+
+Memory:
+Summary:
+The user inquired about the functional relationship between veins and arteries within the circulatory system. The assistant explained that these vessels form a closed-loop system where the heart acts as a central pump. Arteries typically transport oxygenated blood away from the heart to body tissues, while veins facilitate the return of deoxygenated blood to the heart. Key exceptions include the pulmonary artery and pulmonary veins, which reverse these oxygenation roles to enable gas exchange in the lungs. Together, these vessels maintain unidirectional blood flow, ensuring continuous nutrient delivery and waste removal throughout the body.
+
+Interaction:
+User: how do veins and arteries work together?
+
+Assistant: Veins and arteries work together as part of a continuous, closed-loop circulatory system to transport blood throughout the body. While they have different roles, they are connected through the heart to ensure constant circulation:
+
+*   **Arteries (The Outward Path):** Generally, arteries carry oxygenated blood away from the heart to the rest of the body’s tissues. A notable exception is the **pulmonary artery**, which carries deoxygenated blood from the heart to the lungs so it can pick up oxygen.
+*   **Veins (The Return Path):** Veins carry blood back toward the heart. Typically, this blood has been depleted of oxygen and is returning from the body’s tissues. The **pulmonary veins** are the exception here, as they carry freshly oxygenated blood from the lungs back to the left atrium of the heart.
+
+### How they work together in the circulatory loop:
+1.  **The Heart as the Bridge:** The heart acts as the central hub connecting these two vessel types. The ventricles (the heart's main pumps) push blood into **arteries** to distribute it to the lungs or the rest of the body. Once the blood has delivered oxygen and collected waste products (like carbon dioxide) at the tissue level, it enters the **veins**, which return the blood to the atria (the heart's receiving chambers).
+2.  **Maintaining Pressure and Flow:** The heart’s valves and the muscular walls of the heart ensure that blood moves in one direction. By cycling blood from the heart through arteries, and then returning it via veins, the body ensures that tissues receive a continuous supply of oxygen and nutrients while simultaneously removing metabolic waste.
+3.  **Gas Exchange:** In the lungs, the pulmonary artery brings deoxygenated blood into contact with inhaled air. Once the blood is oxygenated, it enters the pulmonary veins to return to the heart, demonstrating how the two vessel types cooperate to facilitate the gas exchange necessary for life.
+
+Essentially, arteries provide the high-pressure delivery system, while veins provide the return path, with the heart serving as the pump that keeps this cycle moving in one direction.
+
+Do you have any other questions about how these systems function?
+
+----------------------------------------
+
+========================================
+Conversation History
+========================================
+
+User: can u please explain to me how the heart works?
+Assistant: Hello! I would be happy to explain how the heart works.
+
+The human heart functions as a powerful, four-chambered double pump that circulates blood throughout the body. It is located between the lungs and rests on the diaphragm. To understand how it works, it is best to look at it as two separate sides—the right and the left—that move blood through two distinct circulatory circuits.
+
+### The Right Side: Pulmonary Circulation
+The right side of the heart is responsible for receiving deoxygenated blood from the body and sending it to the lungs to pick up oxygen.
+1. **Receiving:** Deoxygenated blood enters the **right atrium** via two large veins: the **superior vena cava** (from the head, chest, and arms) and the **inferior vena cava** (from the abdomen, pelvic region, and legs).
+2. **Transfer:** The blood passes through the **tricuspid valve** into the **right ventricle**.
+3. **Pumping:** The right ventricle pumps the blood through the **pulmonary artery** to the lungs, where the blood releases carbon dioxide and picks up oxygen.
+
+### The Left Side: Systemic Circulation
+The left side of the heart receives the oxygenated blood from the lungs and pumps it out to the rest of the body.
+1. **Receiving:** Oxygenated blood returns from the lungs to the **left atrium** through the **pulmonary veins**.
+2. **Pumping:** From the left atrium, the blood moves into the **left ventricle**, which pumps the oxygen-rich blood out to the rest of the body.
+
+### Important Mechanisms
+* **Valves:** The heart contains valves that ensure blood flows in one direction only. This is critical for maintaining the pressure necessary for effective circulation.
+* **Heart Sounds:** The "lub-dup" sounds you hear through a stethoscope are caused by these valves closing. The "lub" occurs at the start of ventricular contraction (systole) due to the closure of the mitral and tricuspid valves, while the "dup" occurs at the end of systole due to the closure of the aortic and pulmonary valves.
+* **Structure:** The heart is made of a tough muscular wall called the **myocardium**, which is covered externally by the **pericardium** and lined internally by the **endocardium**.
+
+In short, the atria act as receiving chambers, while the more muscular ventricles act as the primary pumps that drive circulation. 
+
+Do you have any specific questions about these processes or the anatomy of the heart?
+User: how do veins and arteries work together?
+Assistant: Veins and arteries work together as part of a continuous, closed-loop circulatory system to transport blood throughout the body. While they have different roles, they are connected through the heart to ensure constant circulation:
+
+*   **Arteries (The Outward Path):** Generally, arteries carry oxygenated blood away from the heart to the rest of the body’s tissues. A notable exception is the **pulmonary artery**, which carries deoxygenated blood from the heart to the lungs so it can pick up oxygen.
+*   **Veins (The Return Path):** Veins carry blood back toward the heart. Typically, this blood has been depleted of oxygen and is returning from the body’s tissues. The **pulmonary veins** are the exception here, as they carry freshly oxygenated blood from the lungs back to the left atrium of the heart.
+
+### How they work together in the circulatory loop:
+1.  **The Heart as the Bridge:** The heart acts as the central hub connecting these two vessel types. The ventricles (the heart's main pumps) push blood into **arteries** to distribute it to the lungs or the rest of the body. Once the blood has delivered oxygen and collected waste products (like carbon dioxide) at the tissue level, it enters the **veins**, which return the blood to the atria (the heart's receiving chambers).
+2.  **Maintaining Pressure and Flow:** The heart’s valves and the muscular walls of the heart ensure that blood moves in one direction. By cycling blood from the heart through arteries, and then returning it via veins, the body ensures that tissues receive a continuous supply of oxygen and nutrients while simultaneously removing metabolic waste.
+3.  **Gas Exchange:** In the lungs, the pulmonary artery brings deoxygenated blood into contact with inhaled air. Once the blood is oxygenated, it enters the pulmonary veins to return to the heart, demonstrating how the two vessel types cooperate to facilitate the gas exchange necessary for life.
+
+Essentially, arteries provide the high-pressure delivery system, while veins provide the return path, with the heart serving as the pump that keeps this cycle moving in one direction.
+
+Do you have any other questions about how these systems function?
+User: tell me about lub dub sounds?
+
+========================================
+Assistant Response
+========================================
+
+Assistant:

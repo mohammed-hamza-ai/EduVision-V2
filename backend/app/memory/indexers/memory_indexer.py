@@ -1,3 +1,6 @@
+from app.core.config import (
+    settings,
+)
 from app.core.dependencies import (
     vector_store,
 )
@@ -7,7 +10,7 @@ from app.core.logger import (
 from app.memory.models.memory_record import (
     MemoryRecord,
 )
-from app.core.config import Settings
+
 
 class MemoryIndexer:
     """
@@ -40,39 +43,54 @@ class MemoryIndexer:
             "Indexing memory records..."
         )
 
+        ids = []
+        embeddings = []
+        documents = []
+        metadatas = []
+
         for record in memory_records:
 
-            document = (
+            ids.append(
+                str(record.memory_id)
+            )
+
+            embeddings.append(
+                record.embedding
+            )
+
+            documents.append(
                 f"Summary:\n"
                 f"{record.summary or ''}\n\n"
                 f"Interaction:\n"
                 f"{record.raw_memory}"
             )
 
-            metadata = {
-                "conversation_id": str(
-                    record.conversation_id,
-                ),
-                "branch_id": str(
-                    record.branch_id,
-                ),
-                "interaction_index": (
-                    record.interaction_index
-                ),
-                "summary": (
-                    record.summary or ""
-                ),
-            }
-
-            self.vector_store.add(
-                record_id=str(
-                    record.memory_id,
-                ),
-                embedding=record.embedding,
-                document=document,
-                metadata=metadata,
-                collection=Settings.MEMORY_COLLECTION_NAME,
+            metadatas.append(
+                {
+                    "conversation_id": str(
+                        record.conversation_id,
+                    ),
+                    "branch_id": str(
+                        record.branch_id,
+                    ),
+                    "interaction_index": (
+                        record.interaction_index
+                    ),
+                    "summary": (
+                        record.summary or ""
+                    ),
+                }
             )
+
+        self.vector_store.add(
+            ids=ids,
+            embeddings=embeddings,
+            documents=documents,
+            metadatas=metadatas,
+            collection=(
+                settings.MEMORY_COLLECTION_NAME
+            ),
+        )
 
         logger.info(
             "Indexed %d memory records.",

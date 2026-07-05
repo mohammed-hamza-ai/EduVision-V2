@@ -30,7 +30,7 @@ class VectorStore:
         """
         Stores vectors.
         """
-
+        
         self.store.add(
             ids=ids,
             embeddings=embeddings,
@@ -44,6 +44,7 @@ class VectorStore:
         embedding: list[float],
         top_k: int,
         collection: str,
+        where: dict | None = None,
     ):
         """
         Retrieves similar vectors.
@@ -53,6 +54,7 @@ class VectorStore:
             embedding=embedding,
             top_k=top_k,
             collection=collection,
+            where=where,
         )
 
     def delete(

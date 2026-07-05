@@ -84,6 +84,7 @@ class ChromaStore:
         embedding: list[float],
         top_k: int,
         collection: str,
+        where: dict | None = None,
     ):
         """
         Retrieves the most
@@ -98,6 +99,7 @@ class ChromaStore:
                     embedding,
                 ],
                 n_results=top_k,
+                where=where,
             )
         )
 

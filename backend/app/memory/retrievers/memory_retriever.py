@@ -66,12 +66,18 @@ class MemoryRetriever:
                 top_k=top_k,
                 collection=settings.MEMORY_COLLECTION_NAME,
                 where={
-                    "conversation_id": str(
-                        conversation_id,
-                    ),
-                    "branch_id": str(
-                        branch_id,
-                    ),
+                    "$and": [
+                        {
+                            "conversation_id": str(
+                                conversation_id,
+                            ),
+                        },
+                        {
+                            "branch_id": str(
+                                branch_id,
+                            ),
+                        },
+                    ],
                 },
             )
         )
@@ -82,6 +88,8 @@ class MemoryRetriever:
                 results["ids"][0]
             ),
         )
+        
+        
 
         retrieved_memories: list[
             MemoryRetrievalResult
@@ -130,7 +138,7 @@ class MemoryRetriever:
                     distance=distance,
                 )
             )
-
+            
         logger.info(
             "Memory retrieval completed."
         )

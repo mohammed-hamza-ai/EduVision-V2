@@ -4,7 +4,12 @@ from app.conversation.models.message import (
 from app.knowledge.models.retrieval_result import (
     RetrievalResult,
 )
-
+from app.core.config import (
+    settings,
+)
+from app.memory.models.memory_retrieval_result import (
+    MemoryRetrievalResult,
+)
 
 class PromptBuilder:
     """
@@ -16,6 +21,7 @@ class PromptBuilder:
     def build_prompt(
         history: list[Message],
         retrieved_knowledge: list[RetrievalResult],
+        retrieved_memories: list[MemoryRetrievalResult],
     ) -> str:
         """
         Constructs the prompt for
@@ -62,6 +68,35 @@ class PromptBuilder:
             prompt += (
                 "No relevant knowledge was retrieved.\n\n"
             )
+            
+        prompt += (
+            "========================================\n"
+            "Retrieved Memories\n"
+            "========================================\n\n"
+        )
+
+        if retrieved_memories:
+
+            for index, memory in enumerate(
+                retrieved_memories,
+                start=1,
+            ):
+
+                prompt += (
+                    f"Memory {index}\n"
+                    f"Interaction: {memory.interaction_index}\n"
+                    f"Summary:\n"
+                    f"{memory.summary}\n\n"
+                    f"Memory:\n"
+                    f"{memory.raw_memory}\n\n"
+                    "----------------------------------------\n\n"
+                )
+
+        else:
+
+            prompt += (
+                "No relevant memories were retrieved.\n\n"
+            )
 
         prompt += (
             "========================================\n"
@@ -69,7 +104,11 @@ class PromptBuilder:
             "========================================\n\n"
         )
 
-        for message in history:
+        recent_history = history[
+            -settings.RECENT_HISTORY_LIMIT:
+        ] if settings.RECENT_HISTORY_LIMIT > 0 else []
+
+        for message in recent_history:
 
             role = (
                 message.role.value.capitalize()
