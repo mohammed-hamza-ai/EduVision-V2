@@ -126,5 +126,93 @@ class AIOrchestrator:
         logger.info(
             "LLM response received."
         )
+        
+        logger.info(
+            "Identifying knowledge sources of the response..."
+        )
+        
+        sources = self._build_sources(
+            knowledge,
+        )
 
+        logger.info(
+            "Knowledge sources included in the response."
+        )
+
+        response.response += sources
+        
         return response
+            
+    
+    from app.knowledge.models.retrieval_result import (
+    RetrievalResult,
+)
+
+    def _build_sources(
+        self,
+        knowledge: list[RetrievalResult],
+    ) -> str:
+        """
+        Builds a formatted list of
+        knowledge sources grouped
+        by document.
+        """
+
+        if not knowledge:
+
+            return ""
+
+        grouped_sources: dict[
+            str,
+            set[tuple[int, int]],
+        ] = {}
+
+        for record in knowledge:
+
+            if (
+                record.filename
+                not in grouped_sources
+            ):
+
+                grouped_sources[
+                    record.filename
+                ] = set()
+
+            grouped_sources[
+                record.filename
+            ].add(
+                (
+                    record.source_number,
+                    record.chunk_index,
+                )
+            )
+
+        output = (
+            "\n\n"
+            "────────────────────────\n"
+            "Sources\n\n"
+        )
+
+        for filename, locations in (
+            grouped_sources.items()
+        ):
+
+            output += (
+                f"📄 {filename}\n"
+            )
+
+            for (
+                page,
+                chunk,
+            ) in sorted(
+                locations,
+            ):
+
+                output += (
+                    f"• Page {page}"
+                    f" • Chunk {chunk}\n"
+                )
+
+            output += "\n"
+
+        return output

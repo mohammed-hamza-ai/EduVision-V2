@@ -32,6 +32,7 @@ class PromptBuilder:
 
         prompt = (
             "You are EduVision, an AI educational assistant.\n\n"
+            "only greet the user for the first message in the conversation, \n"
             "Answer the user's question using the retrieved "
             "knowledge whenever possible.\n"
             "If the retrieved knowledge is insufficient, "
