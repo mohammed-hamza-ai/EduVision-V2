@@ -192,3 +192,51 @@ class ChromaStore:
         logger.info(
             "ChromaDB collection cleared."
         )
+        
+        
+    def delete_by_conversation_id(
+        self,
+        conversation_id: str,
+        collection: str,
+    ) -> None:
+        """
+        Deletes all memory vectors
+        belonging to a conversation.
+        """
+
+        logger.info(
+            "Deleting memory vectors for conversation %s",
+            conversation_id,
+        )
+
+        self.get_collection(
+            collection,
+        ).delete(
+            where={
+                "conversation_id": conversation_id,
+            },
+        )
+        
+        
+    def delete_by_branch_id(
+        self,
+        branch_id: str,
+        collection: str,
+    ) -> None:
+        """
+        Deletes all memory vectors
+        belonging to a branch.
+        """
+
+        logger.info(
+            "Deleting memory vectors for branch %s",
+            branch_id,
+        )
+
+        self.get_collection(
+            collection,
+        ).delete(
+            where={
+                "branch_id": branch_id,
+            },
+        )

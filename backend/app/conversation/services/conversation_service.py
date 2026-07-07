@@ -14,6 +14,15 @@ from app.conversation.models.message import MessageRole
 from app.ai.prompt_builder import PromptBuilder
 from app.core.exceptions import EduVisionError
 from app.memory.services.memory_service import MemoryService
+from app.core.dependencies import (
+    vector_store,
+)
+
+from app.core.config import (
+    settings,
+)
+
+
 class ConversationService:
     """
     Handles all conversation-related operations.
@@ -26,6 +35,7 @@ class ConversationService:
         self.memory_service = MemoryService()
         self.orchestrator = AIOrchestrator()
         self.prompt_builder = PromptBuilder()
+        self.vector_store = vector_store
 
     def _get_conversation(
         self,
@@ -235,7 +245,8 @@ class ConversationService:
         conversation_id: UUID,
     ) -> None:
         """
-        Deletes a conversation.
+        Deletes a conversation and all
+        associated memory.
         """
 
         logger.info(
@@ -244,12 +255,22 @@ class ConversationService:
 
         # Validate conversation exists
         self._get_conversation(
-            conversation_id
+            conversation_id,
+        )
+
+        # Delete conversation memories
+        self.vector_store.delete_by_conversation_id(
+            conversation_id=str(
+                conversation_id,
+            ),
+            collection=(
+                settings.MEMORY_COLLECTION_NAME
+            ),
         )
 
         # Delete conversation
         self.store.delete(
-            conversation_id
+            conversation_id,
         )
 
         logger.info(
@@ -381,6 +402,11 @@ class ConversationService:
         conversation_id: UUID,
         branch_id: UUID,
     ) -> None:
+        """
+        Deletes a branch and all
+        associated memory.
+        """
+
         logger.info(
             f"Deleting branch: {branch_id}"
         )
@@ -394,18 +420,30 @@ class ConversationService:
             branch_id,
         )
 
+        # Delete branch messages
         self.message_service.delete_branch_messages(
             conversation,
             branch_id,
         )
 
+        # Delete branch memories
+        self.vector_store.delete_by_branch_id(
+            branch_id=str(
+                branch_id,
+            ),
+            collection=(
+                settings.MEMORY_COLLECTION_NAME
+            ),
+        )
+
+        # Remove branch
         self.branch_manager.remove_branch(
             conversation,
             branch_id,
         )
 
         self.store.update(
-            conversation
+            conversation,
         )
 
         logger.info(

@@ -105,3 +105,35 @@ class VectorStore:
         """
 
         self.store.clear(collection=collection)
+        
+    
+    def delete_by_conversation_id(
+        self,
+        conversation_id: str,
+        collection: str,
+    ) -> None:
+        """
+        Deletes all vectors belonging
+        to a conversation.
+        """
+
+        self.store.delete_by_conversation_id(
+            conversation_id=conversation_id,
+            collection=collection,
+        )
+        
+    
+    def delete_by_branch_id(
+        self,
+        branch_id: str,
+        collection: str,
+    ) -> None:
+        """
+        Deletes all vectors belonging
+        to a branch.
+        """
+
+        self.store.delete_by_branch_id(
+            branch_id=branch_id,
+            collection=collection,
+        )
