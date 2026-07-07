@@ -24,3 +24,5 @@ class Image(BaseModel):
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(UTC),
     )
+    
+    chunk_index: int | None = None
