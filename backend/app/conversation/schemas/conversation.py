@@ -89,3 +89,8 @@ class BranchListResponse(BaseModel):
     """
 
     branches: list[BranchResponse]
+
+class DocumentAssociationRequest(
+    BaseModel,
+):
+    document_ids: list[UUID]

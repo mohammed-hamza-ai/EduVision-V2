@@ -42,6 +42,7 @@ class KnowledgeRetriever:
     def retrieve(
         self,
         query: str,
+        document_ids: list[UUID] | None = None,
         top_k: int = 5,
     ) -> list[RetrievalResult]:
         """
@@ -59,11 +60,34 @@ class KnowledgeRetriever:
             )
         )
 
+        where = None
+
+        if not document_ids:
+
+            logger.info(
+                "No knowledge sources associated with conversation."
+            )
+
+            return []
+        
+        
+        if document_ids:
+
+            where = {
+                "document_id": {
+                    "$in": [
+                        str(document_id)
+                        for document_id in document_ids
+                    ]
+                }
+            }
+            
         results = (
             self.vector_store.query(
                 embedding=query_embedding,
                 top_k=top_k,
                 collection=Settings.KNOWLEDGE_COLLECTION_NAME,
+                where=where,
             )
         )
 

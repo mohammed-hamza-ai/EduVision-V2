@@ -17,10 +17,13 @@ from app.memory.services.memory_service import MemoryService
 from app.core.dependencies import (
     vector_store,
 )
-
+from app.knowledge.services.document_manager import (
+    DocumentManager,
+)
 from app.core.config import (
     settings,
 )
+from app.knowledge.models.document import Document
 
 
 class ConversationService:
@@ -36,6 +39,7 @@ class ConversationService:
         self.orchestrator = AIOrchestrator()
         self.prompt_builder = PromptBuilder()
         self.vector_store = vector_store
+        self.document_manager = DocumentManager()
 
     def _get_conversation(
         self,
@@ -123,6 +127,7 @@ class ConversationService:
                 history=history,
                 branch=branch,
                 query=user_message,
+                document_ids=conversation.document_ids,
             )
         )
 
@@ -449,3 +454,154 @@ class ConversationService:
         logger.info(
             "Branch deleted successfully."
         )
+        
+        
+    def associate_documents(
+        self,
+        conversation_id: UUID,
+        document_ids: list[UUID],
+    ) -> Conversation:
+        """
+        Associates one or more documents
+        with a conversation.
+        """
+
+        logger.info(
+            "Associating %d document(s) with conversation %s.",
+            len(document_ids),
+            conversation_id,
+        )
+
+        # Retrieve conversation
+        conversation = self._get_conversation(
+            conversation_id,
+        )
+
+        # Validate all documents exist
+        for document_id in document_ids:
+
+            document = (
+                self.document_manager.get_document(
+                    document_id,
+                )
+            )
+
+            if document is None:
+
+                raise EduVisionError(
+                    f"Document not found: {document_id}",
+                    status_code=404,
+                )
+
+            # Prevent duplicates
+            if (
+                document_id
+                not in conversation.document_ids
+            ):
+
+                conversation.document_ids.append(
+                    document_id,
+                )
+
+        # Persist changes
+        self.store.update(
+            conversation,
+        )
+
+        logger.info(
+            "Conversation now references %d document(s).",
+            len(
+                conversation.document_ids,
+            ),
+        )
+
+        return conversation
+    
+    
+    def list_associated_documents(
+        self,
+        conversation_id: UUID,
+    ) -> list[Document]:
+        """
+        Returns all documents
+        associated with a conversation.
+        """
+
+        logger.info(
+            "Retrieving associated documents for conversation: %s",
+            conversation_id,
+        )
+
+        conversation = self._get_conversation(
+            conversation_id,
+        )
+
+        documents = []
+
+        for document_id in conversation.document_ids:
+
+            document = (
+                self.document_manager.get_document(
+                    document_id,
+                )
+            )
+
+            if document is not None:
+
+                documents.append(
+                    document,
+                )
+
+        logger.info(
+            "%d associated document(s) retrieved.",
+            len(
+                documents,
+            ),
+        )
+
+        return documents
+    
+    
+    def remove_document_association(
+        self,
+        conversation_id: UUID,
+        document_id: UUID,
+    ) -> Conversation:
+        """
+        Removes a document association
+        from a conversation.
+        """
+
+        logger.info(
+            "Removing document %s from conversation %s.",
+            document_id,
+            conversation_id,
+        )
+
+        conversation = self._get_conversation(
+            conversation_id,
+        )
+
+        if (
+            document_id
+            not in conversation.document_ids
+        ):
+
+            raise EduVisionError(
+                "Document is not associated with this conversation.",
+                status_code=404,
+            )
+
+        conversation.document_ids.remove(
+            document_id,
+        )
+
+        self.store.update(
+            conversation,
+        )
+
+        logger.info(
+            "Document removed from conversation."
+        )
+
+        return conversation

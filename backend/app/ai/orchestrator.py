@@ -23,7 +23,7 @@ from app.conversation.models.message import (
     Message,
 )
 from pathlib import Path
-
+from uuid import UUID
 
 class AIOrchestrator:
     """
@@ -60,6 +60,7 @@ class AIOrchestrator:
         history: list[Message],
         branch: Branch,
         query: str,
+        document_ids: list[UUID] | None = None
     ) -> ChatResponse:
         """
         Executes the complete
@@ -77,6 +78,7 @@ class AIOrchestrator:
         knowledge = (
             self.knowledge_retriever.retrieve(
                 query=query,
+                document_ids=document_ids,
             )
         )
 

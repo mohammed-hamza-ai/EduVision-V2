@@ -33,3 +33,7 @@ class Conversation(BaseModel):
     message_graph: dict[UUID, Message] = Field(
         default_factory=dict
     )
+    
+    document_ids: list[UUID] = Field(
+        default_factory=list,
+    )

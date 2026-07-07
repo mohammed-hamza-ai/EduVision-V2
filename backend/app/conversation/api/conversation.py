@@ -12,6 +12,7 @@ from app.conversation.schemas.conversation import (
     ConversationSummaryResponse,
     BranchResponse,
     BranchListResponse,
+    DocumentAssociationRequest,
 )
 from app.conversation.services.container import conversation_service
 
@@ -277,4 +278,124 @@ def delete_branch(
 
     return {
         "message": "Branch deleted successfully."
+    }
+    
+    
+@router.post(
+    "/conversation/{conversation_id}/documents",
+)
+def associate_documents(
+    conversation_id: UUID,
+    request: DocumentAssociationRequest,
+):
+    """
+    Associates one or more documents
+    with a conversation.
+    """
+
+    logger.info(
+        "Associating documents with conversation %s.",
+        conversation_id,
+    )
+
+    conversation = (
+        conversation_service.associate_documents(
+            conversation_id=conversation_id,
+            document_ids=request.document_ids,
+        )
+    )
+
+    return {
+        "conversation_id": str(
+            conversation.conversation_id,
+        ),
+        "document_ids": [
+            str(document_id)
+            for document_id
+            in conversation.document_ids
+        ],
+    }
+    
+    
+@router.get(
+    "/conversation/{conversation_id}/documents",
+)
+def list_associated_documents(
+    conversation_id: UUID,
+):
+    """
+    Returns all documents
+    associated with a conversation.
+    """
+
+    logger.info(
+        "Retrieving associated documents."
+    )
+
+    documents = (
+        conversation_service.list_associated_documents(
+            conversation_id,
+        )
+    )
+
+    return [
+        {
+            "document_id": str(
+                document.document_id,
+            ),
+            "filename": (
+                document.filename
+            ),
+            "file_type": (
+                document.file_type
+            ),
+            "status": (
+                document.status.value
+            ),
+            "page_count": (
+                document.metadata.page_count
+            ),
+            "knowledge_record_count": (
+                document.knowledge_record_count
+            ),
+        }
+        for document in documents
+    ]
+    
+    
+@router.delete(
+    "/conversation/{conversation_id}/documents/{document_id}",
+)
+def remove_document_association(
+    conversation_id: UUID,
+    document_id: UUID,
+):
+    """
+    Removes a document association
+    from a conversation.
+    """
+
+    logger.info(
+        "Removing document association."
+    )
+
+    conversation = (
+        conversation_service.remove_document_association(
+            conversation_id=conversation_id,
+            document_id=document_id,
+        )
+    )
+
+    return {
+        "message": (
+            "Document association removed successfully."
+        ),
+        "conversation_id": str(
+            conversation.conversation_id,
+        ),
+        "document_ids": [
+            str(document_id)
+            for document_id
+            in conversation.document_ids
+        ],
     }
