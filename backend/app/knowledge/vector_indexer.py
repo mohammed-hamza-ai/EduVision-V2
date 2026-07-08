@@ -38,11 +38,22 @@ class VectorIndexer:
         the vector database.
         """
         # --------------------------
-        # Delete previous vectors
+        # Delete previous vectors, we had made changes here
         # --------------------------
         logger.info(
             "Removing existing vectors for document..."
         )
+        
+        
+        
+        self.vector_store.clear(
+            collection=Settings.KNOWLEDGE_COLLECTION_NAME,
+        )
+        self.vector_store.clear(
+            collection=Settings.MEMORY_COLLECTION_NAME,
+        )
+        
+        
         
         self.vector_store.delete_by_document_id(
             document_id=str(

@@ -39,6 +39,11 @@ from app.knowledge.schemas.image_request import (
 from app.knowledge.models.retrieved_image import (
     RetrievedImage,
 )
+from app.knowledge.retrievers.web_image_retriever import (
+    WebImageRetriever,
+)
+from app.knowledge.schemas.web_image_response import WebImageResponse
+
 
 router = APIRouter(
     prefix="/knowledge",
@@ -55,6 +60,10 @@ knowledge_builder = (
 knowledge_retriever = KnowledgeRetriever()
 
 image_retriever = ImageRetriever()
+
+web_image_retriever = (
+    WebImageRetriever()
+)
 
 @router.post(
     "/upload",
@@ -523,3 +532,67 @@ def get_statistics():
             ),
         },
     }
+    
+    
+@router.post(
+    "/knowledge/images/web",
+    response_model=WebImageResponse,
+)
+def retrieve_web_images(
+    request: ImageRequest,
+):
+    """
+    Retrieves relevant web images
+    for the given query.
+    Uses the RAG pipeline when
+    documents are associated with
+    the conversation; otherwise,
+    falls back to the user's query.
+    """
+
+    logger.info(
+        "Retrieving relevant web images."
+    )
+
+    conversation = (
+        conversation_service.get_conversation(
+            request.conversation_id,
+        )
+    )
+
+    if conversation.document_ids:
+
+        logger.info(
+            "Using RAG pipeline for web image retrieval."
+        )
+
+        knowledge = knowledge_retriever.retrieve(
+            query=request.query,
+            document_ids=conversation.document_ids,
+        )
+
+        images = web_image_retriever.retrieve(
+            knowledge=knowledge,
+        )
+
+    else:
+
+        logger.info(
+            "No associated documents found. "
+            "Using user query for web image retrieval."
+        )
+
+        images = (
+            web_image_retriever.search(
+                request.query,
+            )
+        )
+
+    logger.info(
+        "Retrieved %d web image(s).",
+        len(images),
+    )
+
+    return WebImageResponse(
+        images=images,
+    )
