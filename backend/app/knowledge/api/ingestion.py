@@ -24,6 +24,21 @@ from app.core.config import (
 from app.core.dependencies import (
     vector_store,
 )
+from app.conversation.services.container import (
+    conversation_service,
+)
+from app.knowledge.retrievers.image_retriever import (
+    ImageRetriever,
+)
+from app.knowledge.retrievers.knowledge_retriever import (
+    KnowledgeRetriever,
+)
+from app.knowledge.schemas.image_request import (
+    ImageRequest,
+)
+from app.knowledge.models.retrieved_image import (
+    RetrievedImage,
+)
 
 router = APIRouter(
     prefix="/knowledge",
@@ -37,7 +52,9 @@ document_manager = (
 knowledge_builder = (
     KnowledgeBuilder()
 )
+knowledge_retriever = KnowledgeRetriever()
 
+image_retriever = ImageRetriever()
 
 @router.post(
     "/upload",
@@ -171,7 +188,59 @@ async def upload_document(
                 exception,
             ),
         )
-        
+
+
+@router.post(
+    "/images",
+    response_model=list[RetrievedImage],
+)
+def retrieve_relevant_images(
+    request: ImageRequest,
+):
+    """
+    Retrieves the most relevant
+    PDF images for a query.
+    """
+
+    logger.info(
+        "Retrieving relevant PDF images."
+    )
+
+    conversation = (
+        conversation_service.get_conversation(
+            request.conversation_id,
+        )
+    )
+
+    if not conversation.document_ids:
+
+        logger.info(
+            "Conversation has no associated documents."
+        )
+
+        return []
+
+    knowledge = (
+        knowledge_retriever.retrieve(
+            query=request.query,
+            document_ids=(
+                conversation.document_ids
+            ),
+        )
+    )
+
+    images = (
+        image_retriever.retrieve(
+            knowledge,
+        )
+    )
+
+    logger.info(
+        "Retrieved %d relevant image(s).",
+        len(images),
+    )
+
+    return images       
 
 @router.get(
     "/documents",

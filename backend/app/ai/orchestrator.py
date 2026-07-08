@@ -22,8 +22,14 @@ from app.memory.retrievers.memory_retriever import (
 from app.conversation.models.message import (
     Message,
 )
-from pathlib import Path
 from uuid import UUID
+from app.knowledge.models.retrieval_result import (
+    RetrievalResult,
+)
+from app.knowledge.retrievers.image_retriever import (
+    ImageRetriever,
+)
+from app.knowledge.models.retrieval_context import RetrievalContext
 
 class AIOrchestrator:
     """
@@ -54,6 +60,10 @@ class AIOrchestrator:
         self.memory_retriever = (
             MemoryRetriever()
         )
+        
+        self.image_retriever = (
+            ImageRetriever()
+        )
 
     def execute(
         self,
@@ -82,6 +92,8 @@ class AIOrchestrator:
             )
         )
 
+        
+        
         logger.info(
             "Retrieving relevant memories..."
         )
@@ -140,13 +152,11 @@ class AIOrchestrator:
         )
 
         response.response += sources
-        
+                        
         return response
             
     
-    from app.knowledge.models.retrieval_result import (
-    RetrievalResult,
-)
+
 
     def _build_sources(
         self,

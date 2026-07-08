@@ -8,6 +8,7 @@ from app.core.exceptions import (
 from app.knowledge.api.ingestion import (
     router as knowledge_router,
 )
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(
     title="EduVision V2"
@@ -21,3 +22,8 @@ app.add_exception_handler(
 app.include_router(chat_router)
 app.include_router(conversation_router)
 app.include_router(knowledge_router)
+app.mount(
+    "/images",
+    StaticFiles(directory="data/images"),
+    name="images",
+)
