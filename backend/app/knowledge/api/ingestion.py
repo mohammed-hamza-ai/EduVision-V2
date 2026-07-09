@@ -43,7 +43,12 @@ from app.knowledge.retrievers.web_image_retriever import (
     WebImageRetriever,
 )
 from app.knowledge.schemas.web_image_response import WebImageResponse
-
+from app.knowledge.retrievers.animation_retriever import (
+    AnimationRetriever,
+)
+from app.knowledge.schemas.animation import (
+    AnimationResponse,
+)
 
 router = APIRouter(
     prefix="/knowledge",
@@ -63,6 +68,10 @@ image_retriever = ImageRetriever()
 
 web_image_retriever = (
     WebImageRetriever()
+)
+
+animation_retriever = (
+    AnimationRetriever()
 )
 
 @router.post(
@@ -595,4 +604,76 @@ def retrieve_web_images(
 
     return WebImageResponse(
         images=images,
+    )
+    
+    
+@router.post(
+    "/knowledge/animations",
+    response_model=AnimationResponse,
+)
+def retrieve_animations(
+    request: ImageRequest,
+):
+    """
+    Retrieves relevant educational
+    animations for the given query.
+    Uses the RAG pipeline when
+    documents are associated with
+    the conversation; otherwise,
+    falls back to the user's query.
+    """
+
+    logger.info(
+        "Retrieving relevant animations."
+    )
+
+    conversation = (
+        conversation_service.get_conversation(
+            request.conversation_id,
+        )
+    )
+
+    if conversation.document_ids:
+
+        logger.info(
+            "Using RAG pipeline for animation retrieval."
+        )
+
+        knowledge = (
+            knowledge_retriever.retrieve(
+                query=request.query,
+                document_ids=(
+                    conversation.document_ids
+                ),
+            )
+        )
+
+        animations = (
+            animation_retriever.retrieve(
+                knowledge=knowledge,
+            )
+        )
+
+    else:
+
+        logger.info(
+            "No associated documents found. "
+            "Using user query for animation retrieval."
+        )
+
+        animations = (
+            animation_retriever.search(
+                request.query,
+            )
+        )
+
+    logger.info(
+        "Retrieved %d animation(s).",
+        len(
+            animations,
+        ),
+    )
+
+    return AnimationResponse(
+        animations=animations,
     )

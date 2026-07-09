@@ -39,6 +39,8 @@ class Settings:
     RECENT_HISTORY_LIMIT = 5 # Number of recent messages to consider in context
     SERP_API_KEY: str = os.getenv("SERP_API_KEY", "")
     
+    YOUTUBE_API_KEY: str = os.getenv("YOUTUBE_API_KEY", "")
+    
 settings = Settings()
 
 # ==============================
@@ -48,6 +50,7 @@ required_settings = {
     "GEMINI_API_KEY": settings.GEMINI_API_KEY,
     "GEMINI_MODEL": settings.GEMINI_MODEL,
     "SERP_API_KEY": settings.SERP_API_KEY,
+    "YOUTUBE_API_KEY": settings.YOUTUBE_API_KEY
 }
 
 missing = [key for key, value in required_settings.items() if not value]

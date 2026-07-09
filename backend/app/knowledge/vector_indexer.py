@@ -44,17 +44,6 @@ class VectorIndexer:
             "Removing existing vectors for document..."
         )
         
-        
-        
-        self.vector_store.clear(
-            collection=Settings.KNOWLEDGE_COLLECTION_NAME,
-        )
-        self.vector_store.clear(
-            collection=Settings.MEMORY_COLLECTION_NAME,
-        )
-        
-        
-        
         self.vector_store.delete_by_document_id(
             document_id=str(
                 knowledge_records[0].document_id,
