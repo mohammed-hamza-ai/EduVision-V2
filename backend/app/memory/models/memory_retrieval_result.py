@@ -9,7 +9,7 @@ class MemoryRetrievalResult(BaseModel):
     from the long-term memory
     system.
     """
-
+    
     memory_id: UUID
 
     conversation_id: UUID

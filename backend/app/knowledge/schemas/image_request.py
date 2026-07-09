@@ -10,5 +10,7 @@ class ImageRequest(BaseModel):
     """
 
     conversation_id: UUID
+    
+    message_id: UUID
 
     query: str

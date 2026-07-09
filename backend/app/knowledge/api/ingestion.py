@@ -217,7 +217,8 @@ def retrieve_relevant_images(
 ):
     """
     Retrieves the most relevant
-    PDF images for a query.
+    PDF images for the selected
+    assistant message.
     """
 
     logger.info(
@@ -238,12 +239,17 @@ def retrieve_relevant_images(
 
         return []
 
+    query = (
+        conversation_service.get_query_for_message(
+            conversation_id=request.conversation_id,
+            message_id=request.message_id,
+        )
+    )
+
     knowledge = (
         knowledge_retriever.retrieve(
-            query=request.query,
-            document_ids=(
-                conversation.document_ids
-            ),
+            query=query,
+            document_ids=conversation.document_ids,
         )
     )
 
@@ -258,7 +264,7 @@ def retrieve_relevant_images(
         len(images),
     )
 
-    return images       
+    return images   
 
 @router.get(
     "/documents",
@@ -552,11 +558,8 @@ def retrieve_web_images(
 ):
     """
     Retrieves relevant web images
-    for the given query.
-    Uses the RAG pipeline when
-    documents are associated with
-    the conversation; otherwise,
-    falls back to the user's query.
+    for the selected assistant
+    message.
     """
 
     logger.info(
@@ -569,31 +572,42 @@ def retrieve_web_images(
         )
     )
 
+    query = (
+        conversation_service.get_query_for_message(
+            conversation_id=request.conversation_id,
+            message_id=request.message_id,
+        )
+    )
+
     if conversation.document_ids:
 
         logger.info(
             "Using RAG pipeline for web image retrieval."
         )
 
-        knowledge = knowledge_retriever.retrieve(
-            query=request.query,
-            document_ids=conversation.document_ids,
+        knowledge = (
+            knowledge_retriever.retrieve(
+                query=query,
+                document_ids=conversation.document_ids,
+            )
         )
 
-        images = web_image_retriever.retrieve(
-            knowledge=knowledge,
+        images = (
+            web_image_retriever.retrieve(
+                knowledge=knowledge,
+            )
         )
 
     else:
 
         logger.info(
             "No associated documents found. "
-            "Using user query for web image retrieval."
+            "Using conversation query for web image retrieval."
         )
 
         images = (
             web_image_retriever.search(
-                request.query,
+                query=query,
             )
         )
 
@@ -605,8 +619,8 @@ def retrieve_web_images(
     return WebImageResponse(
         images=images,
     )
-    
-    
+
+
 @router.post(
     "/knowledge/animations",
     response_model=AnimationResponse,
@@ -616,11 +630,8 @@ def retrieve_animations(
 ):
     """
     Retrieves relevant educational
-    animations for the given query.
-    Uses the RAG pipeline when
-    documents are associated with
-    the conversation; otherwise,
-    falls back to the user's query.
+    animations for the selected
+    assistant message.
     """
 
     logger.info(
@@ -633,6 +644,13 @@ def retrieve_animations(
         )
     )
 
+    query = (
+        conversation_service.get_query_for_message(
+            conversation_id=request.conversation_id,
+            message_id=request.message_id,
+        )
+    )
+
     if conversation.document_ids:
 
         logger.info(
@@ -641,10 +659,8 @@ def retrieve_animations(
 
         knowledge = (
             knowledge_retriever.retrieve(
-                query=request.query,
-                document_ids=(
-                    conversation.document_ids
-                ),
+                query=query,
+                document_ids=conversation.document_ids,
             )
         )
 
@@ -658,20 +674,18 @@ def retrieve_animations(
 
         logger.info(
             "No associated documents found. "
-            "Using user query for animation retrieval."
+            "Using conversation query for animation retrieval."
         )
 
         animations = (
             animation_retriever.search(
-                request.query,
+                query=query,
             )
         )
 
     logger.info(
         "Retrieved %d animation(s).",
-        len(
-            animations,
-        ),
+        len(animations),
     )
 
     return AnimationResponse(

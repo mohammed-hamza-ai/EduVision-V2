@@ -605,3 +605,66 @@ class ConversationService:
         )
 
         return conversation
+    
+    
+    def get_query_for_message(
+        self,
+        conversation_id: UUID,
+        message_id: UUID,
+    ) -> str:
+        """
+        Returns the user query that
+        produced the specified
+        assistant message.
+        """
+        
+        conversation = self._get_conversation(
+            conversation_id,
+        )
+
+        assistant_message = (
+            conversation.message_graph.get(
+                message_id,
+            )
+        )
+
+        if assistant_message is None:
+
+            raise EduVisionError(
+                "Message not found.",
+                status_code=404,
+            )
+
+        if assistant_message.role != MessageRole.ASSISTANT:
+
+            raise EduVisionError(
+                "Message must be an assistant message.",
+                status_code=400,
+            )
+
+        if assistant_message.parent_message_id is None:
+
+            raise EduVisionError(
+                "Assistant message has no parent user message.",
+                status_code=400,
+            )
+
+        user_message = (
+            conversation.message_graph.get(
+                assistant_message.parent_message_id,
+            )
+        )
+
+        if user_message is None:
+
+            raise EduVisionError(
+                "Parent user message not found.",
+                status_code=404,
+            )
+
+        logger.info(
+            "Recovered query '%s' for assistant message %s.",
+            user_message.content,
+            message_id,
+        )
+        return user_message.content
