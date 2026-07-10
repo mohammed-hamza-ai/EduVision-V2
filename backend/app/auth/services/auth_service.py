@@ -10,8 +10,8 @@ from app.core.logger import (
 from app.users.models.user import (
     User,
 )
-from app.users.services.user_manager import (
-    UserManager,
+from app.users.user_store import (
+    user_manager,
 )
 
 
@@ -38,9 +38,8 @@ class AuthService:
         )
 
         self.user_manager = (
-            UserManager()
+            user_manager
         )
-
     def authenticate(
         self,
         id_token: str,
