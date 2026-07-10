@@ -24,6 +24,13 @@ from app.core.config import (
     settings,
 )
 from app.knowledge.models.document import Document
+from fastapi import (
+    HTTPException,
+    status,
+)
+from app.knowledge.models.document import (
+    Document,
+)
 
 
 class ConversationService:
@@ -41,6 +48,55 @@ class ConversationService:
         self.vector_store = vector_store
         self.document_manager = DocumentManager()
 
+
+    def _require_conversation(
+        self,
+        user_id: UUID,
+        conversation_id: UUID,
+    ) -> Conversation:
+        """
+        Retrieves a conversation and
+        verifies that it belongs to
+        the authenticated user.
+        """
+
+        logger.info(
+            "Validating conversation ownership."
+        )
+
+        conversation = (
+            self._get_conversation(
+                conversation_id,
+            )
+        )
+
+        if (
+            conversation.user_id
+            != user_id
+        ):
+
+            logger.warning(
+                "Unauthorized access to conversation %s.",
+                conversation_id,
+            )
+
+            raise HTTPException(
+                status_code=(
+                    status.HTTP_403_FORBIDDEN
+                ),
+                detail=(
+                    "You do not have permission "
+                    "to access this conversation."
+                ),
+            )
+
+        logger.info(
+            "Conversation ownership verified."
+        )
+
+        return conversation
+    
+    
     def _get_conversation(
         self,
         conversation_id: UUID,
@@ -70,22 +126,24 @@ class ConversationService:
     
 
     def process_message(
-    self,
-    conversation_id: UUID,
-    user_message: str,
-) -> ChatResponse:
+        self,
+        user_id: UUID,
+        conversation_id: UUID,
+        user_message: str,
+    ):
         """
         Processes a user's message
         and returns the AI response.
         """
-
+        
         logger.info(
             "Processing user message."
         )
 
         conversation = (
-            self._get_conversation(
-                conversation_id
+            self._require_conversation(
+                user_id,
+                conversation_id,
             )
         )
 
@@ -189,6 +247,7 @@ class ConversationService:
     
     def create_conversation(
         self,
+        user_id: UUID,
         title: str | None = None,
     ) -> Conversation:
         """
@@ -200,7 +259,9 @@ class ConversationService:
         )
 
         # Create conversation
-        conversation = Conversation()
+        conversation = Conversation(
+            user_id=user_id,
+        )
 
         # Override default title if provided
         if title:
@@ -225,6 +286,7 @@ class ConversationService:
     
     def get_conversation(
         self,
+        user_id: UUID,
         conversation_id: UUID,
     ) -> Conversation:
         """
@@ -232,21 +294,27 @@ class ConversationService:
         """
 
         logger.info(
-            f"Retrieving conversation: {conversation_id}"
+            "Retrieving conversation: %s",
+            conversation_id,
         )
 
-        conversation = self._get_conversation(
-            conversation_id
+        conversation = (
+            self._require_conversation(
+                user_id,
+                conversation_id,
+            )
         )
 
         logger.info(
-            f"Conversation retrieved: {conversation_id}"
+            "Conversation retrieved: %s",
+            conversation_id,
         )
 
         return conversation
     
     def delete_conversation(
         self,
+        user_id: UUID,
         conversation_id: UUID,
     ) -> None:
         """
@@ -255,15 +323,15 @@ class ConversationService:
         """
 
         logger.info(
-            f"Deleting conversation: {conversation_id}"
-        )
-
-        # Validate conversation exists
-        self._get_conversation(
+            "Deleting conversation: %s",
             conversation_id,
         )
 
-        # Delete conversation memories
+        self._require_conversation(
+            user_id,
+            conversation_id,
+        )
+
         self.vector_store.delete_by_conversation_id(
             conversation_id=str(
                 conversation_id,
@@ -273,130 +341,165 @@ class ConversationService:
             ),
         )
 
-        # Delete conversation
         self.store.delete(
             conversation_id,
         )
 
         logger.info(
-            f"Conversation deleted: {conversation_id}"
+            "Conversation deleted: %s",
+            conversation_id,
         )
         
+        
     def switch_branch(
-        self,
-        conversation_id: UUID,
-        branch_id: UUID,
+    self,
+    user_id: UUID,
+    conversation_id: UUID,
+    branch_id: UUID,
     ) -> Branch:
         """
-        Switches the active branch of a conversation.
+        Switches the active branch
+        of a conversation.
         """
 
         logger.info(
-            f"Switching active branch '{branch_id}' "
-            f"for conversation '{conversation_id}'."
-        )
-
-        # Retrieve conversation
-        conversation = self._get_conversation(
-            conversation_id
-        )
-
-        # Switch active branch
-        active_branch = self.branch_manager.switch_branch(
-            conversation,
+            "Switching active branch '%s' "
+            "for conversation '%s'.",
             branch_id,
+            conversation_id,
         )
 
-        # Persist changes
+        conversation = (
+            self._require_conversation(
+                user_id,
+                conversation_id,
+            )
+        )
+
+        active_branch = (
+            self.branch_manager.switch_branch(
+                conversation,
+                branch_id,
+            )
+        )
+
         self.store.update(
-            conversation
+            conversation,
         )
 
         logger.info(
-            f"Active branch switched to '{branch_id}' "
-            f"for conversation '{conversation_id}'."
+            "Active branch switched to '%s' "
+            "for conversation '%s'.",
+            branch_id,
+            conversation_id,
         )
 
         return active_branch
     
     def fork_branch(
         self,
+        user_id: UUID,
         conversation_id: UUID,
         parent_branch_id: UUID,
         fork_message_id: UUID,
         name: str | None = None,
     ) -> Branch:
         """
-        Creates a new branch from an existing branch.
+        Creates a new branch from an
+        existing branch.
         """
 
         logger.info(
-            f"Forking branch '{parent_branch_id}' "
-            f"at message '{fork_message_id}'."
+            "Forking branch '%s' at message '%s'.",
+            parent_branch_id,
+            fork_message_id,
         )
 
-        # Retrieve conversation
-        conversation = self._get_conversation(
-            conversation_id
+        conversation = (
+            self._require_conversation(
+                user_id,
+                conversation_id,
+            )
         )
 
-        # Fork branch
-        new_branch = self.branch_manager.fork_branch(
-            conversation=conversation,
-            parent_branch_id=parent_branch_id,
-            fork_message_id=fork_message_id,
-            name=name,
+        new_branch = (
+            self.branch_manager.fork_branch(
+                conversation=conversation,
+                parent_branch_id=parent_branch_id,
+                fork_message_id=fork_message_id,
+                name=name,
+            )
         )
 
-        # Persist changes
         self.store.update(
-            conversation
+            conversation,
         )
 
         logger.info(
-            f"Branch forked successfully: {new_branch.branch_id}"
+            "Branch forked successfully: %s",
+            new_branch.branch_id,
         )
 
         return new_branch
     
     def get_all_conversations(
-            self,
-        ) -> list[Conversation]:
-            """
-            Returns all conversations.
-            """
+        self,
+        user_id: UUID,
+    ) -> list[Conversation]:
+        """
+        Returns all conversations
+        belonging to the authenticated
+        user.
+        """
 
-            logger.info(
-                "Retrieving all conversations."
-            )
+        logger.info(
+            "Retrieving conversations for user: %s",
+            user_id,
+        )
 
-            conversations = self.store.list_all()
+        conversations = [
+            conversation
+            for conversation in self.store.list_all()
+            if conversation.user_id == user_id
+        ]
 
-            logger.info(
-                f"{len(conversations)} conversations retrieved."
-            )
+        logger.info(
+            "%d conversation(s) retrieved.",
+            len(
+                conversations,
+            ),
+        )
 
-            return conversations
+        return conversations
         
     
     def get_branches(
         self,
+        user_id: UUID,
         conversation_id: UUID,
     ) -> Conversation:
         """
-        Returns a conversation containing all branches.
+        Returns a conversation
+        containing all branches.
         """
 
         logger.info(
-            f"Retrieving branches for conversation: {conversation_id}"
+            "Retrieving branches for conversation: %s",
+            conversation_id,
         )
 
-        conversation = self._get_conversation(
-            conversation_id
+        conversation = (
+            self._require_conversation(
+                user_id,
+                conversation_id,
+            )
         )
 
         logger.info(
-            f"{len(conversation.branches)} branches retrieved."
+            "%d branches retrieved.",
+            len(
+                conversation.branches,
+            ),
         )
 
         return conversation
@@ -404,6 +507,7 @@ class ConversationService:
     
     def delete_branch(
         self,
+        user_id: UUID,
         conversation_id: UUID,
         branch_id: UUID,
     ) -> None:
@@ -413,11 +517,15 @@ class ConversationService:
         """
 
         logger.info(
-            f"Deleting branch: {branch_id}"
+            "Deleting branch: %s",
+            branch_id,
         )
 
-        conversation = self._get_conversation(
-            conversation_id
+        conversation = (
+            self._require_conversation(
+                user_id,
+                conversation_id,
+            )
         )
 
         self.branch_manager.validate_delete(
@@ -458,6 +566,7 @@ class ConversationService:
         
     def associate_documents(
         self,
+        user_id: UUID,
         conversation_id: UUID,
         document_ids: list[UUID],
     ) -> Conversation:
@@ -472,28 +581,20 @@ class ConversationService:
             conversation_id,
         )
 
-        # Retrieve conversation
-        conversation = self._get_conversation(
-            conversation_id,
+        conversation = (
+            self._require_conversation(
+                user_id,
+                conversation_id,
+            )
         )
 
-        # Validate all documents exist
         for document_id in document_ids:
 
-            document = (
-                self.document_manager.get_document(
-                    document_id,
-                )
+            self.document_manager._require_document(
+                user_id,
+                document_id,
             )
 
-            if document is None:
-
-                raise EduVisionError(
-                    f"Document not found: {document_id}",
-                    status_code=404,
-                )
-
-            # Prevent duplicates
             if (
                 document_id
                 not in conversation.document_ids
@@ -503,7 +604,6 @@ class ConversationService:
                     document_id,
                 )
 
-        # Persist changes
         self.store.update(
             conversation,
         )
@@ -516,10 +616,11 @@ class ConversationService:
         )
 
         return conversation
-    
+        
     
     def list_associated_documents(
         self,
+        user_id: UUID,
         conversation_id: UUID,
     ) -> list[Document]:
         """
@@ -532,25 +633,27 @@ class ConversationService:
             conversation_id,
         )
 
-        conversation = self._get_conversation(
-            conversation_id,
+        conversation = (
+            self._require_conversation(
+                user_id,
+                conversation_id,
+            )
         )
 
-        documents = []
+        documents: list[Document] = []
 
         for document_id in conversation.document_ids:
 
             document = (
-                self.document_manager.get_document(
+                self.document_manager._require_document(
+                    user_id,
                     document_id,
                 )
             )
 
-            if document is not None:
-
-                documents.append(
-                    document,
-                )
+            documents.append(
+                document,
+            )
 
         logger.info(
             "%d associated document(s) retrieved.",
@@ -564,6 +667,7 @@ class ConversationService:
     
     def remove_document_association(
         self,
+        user_id: UUID,
         conversation_id: UUID,
         document_id: UUID,
     ) -> Conversation:
@@ -578,8 +682,16 @@ class ConversationService:
             conversation_id,
         )
 
-        conversation = self._get_conversation(
-            conversation_id,
+        conversation = (
+            self._require_conversation(
+                user_id,
+                conversation_id,
+            )
+        )
+
+        self.document_manager._require_document(
+            user_id,
+            document_id,
         )
 
         if (
@@ -605,10 +717,11 @@ class ConversationService:
         )
 
         return conversation
-    
+        
     
     def get_query_for_message(
         self,
+        user_id: UUID,
         conversation_id: UUID,
         message_id: UUID,
     ) -> str:
@@ -617,9 +730,12 @@ class ConversationService:
         produced the specified
         assistant message.
         """
-        
-        conversation = self._get_conversation(
-            conversation_id,
+
+        conversation = (
+            self._require_conversation(
+                user_id,
+                conversation_id,
+            )
         )
 
         assistant_message = (
@@ -667,4 +783,5 @@ class ConversationService:
             user_message.content,
             message_id,
         )
+
         return user_message.content

@@ -49,6 +49,17 @@ from app.knowledge.retrievers.animation_retriever import (
 from app.knowledge.schemas.animation import (
     AnimationResponse,
 )
+from fastapi import (
+    Depends,
+)
+
+from app.auth.dependencies.auth_dependency import (
+    get_current_user,
+)
+from app.users.models.user import (
+    User,
+)
+
 
 router = APIRouter(
     prefix="/knowledge",
@@ -79,6 +90,7 @@ animation_retriever = (
 )
 async def upload_document(
     file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user)
 ):
     """
     Uploads, parses and indexes
@@ -124,7 +136,10 @@ async def upload_document(
 
         document = (
             document_manager.ingest_document(
-                str(file_path),
+                user_id=current_user.user_id,
+                file_path=str(
+                    file_path,
+                ),
             )
         )
 
@@ -214,6 +229,9 @@ async def upload_document(
 )
 def retrieve_relevant_images(
     request: ImageRequest,
+    current_user: User = Depends(
+        get_current_user,
+    ),
 ):
     """
     Retrieves the most relevant
@@ -227,10 +245,11 @@ def retrieve_relevant_images(
 
     conversation = (
         conversation_service.get_conversation(
-            request.conversation_id,
+            user_id=current_user.user_id,
+            conversation_id=request.conversation_id,
         )
     )
-
+    
     if not conversation.document_ids:
 
         logger.info(
@@ -241,6 +260,7 @@ def retrieve_relevant_images(
 
     query = (
         conversation_service.get_query_for_message(
+            user_id=current_user.user_id,
             conversation_id=request.conversation_id,
             message_id=request.message_id,
         )
@@ -264,15 +284,21 @@ def retrieve_relevant_images(
         len(images),
     )
 
-    return images   
+    return images 
+  
 
 @router.get(
     "/documents",
 )
-def list_documents():
+def list_documents(
+    current_user: User = Depends(
+        get_current_user,
+    ),
+):
     """
     Returns all uploaded
-    documents.
+    documents belonging to
+    the authenticated user.
     """
 
     logger.info(
@@ -280,7 +306,9 @@ def list_documents():
     )
 
     documents = (
-        document_manager.list_documents()
+        document_manager.list_user_documents(
+            current_user.user_id,
+        )
     )
 
     return [
@@ -314,6 +342,9 @@ def list_documents():
 )
 def get_document(
     document_id: UUID,
+    current_user: User = Depends(
+        get_current_user,
+    ),
 ):
     """
     Returns a single document
@@ -327,16 +358,10 @@ def get_document(
 
     document = (
         document_manager.get_document(
-            document_id,
+            user_id=current_user.user_id,
+            document_id=document_id,
         )
     )
-
-    if document is None:
-
-        raise HTTPException(
-            status_code=404,
-            detail="Document not found.",
-        )
 
     return {
         "document_id": str(
@@ -376,13 +401,15 @@ def get_document(
         ],
     }
     
-    
 
 @router.delete(
     "/documents/{document_id}",
 )
 def delete_document(
     document_id: UUID,
+    current_user: User = Depends(
+        get_current_user,
+    ),
 ):
     """
     Deletes a document and all
@@ -394,21 +421,9 @@ def delete_document(
         document_id,
     )
 
-    document = (
-        document_manager.get_document(
-            document_id,
-        )
-    )
-
-    if document is None:
-
-        raise HTTPException(
-            status_code=404,
-            detail="Document not found.",
-        )
-
     document_manager.delete_document(
-        document_id,
+        user_id=current_user.user_id,
+        document_id=document_id,
     )
 
     logger.info(
@@ -423,17 +438,6 @@ def delete_document(
             document_id,
         ),
     }
-    
-    
-from pathlib import Path
-
-from app.core.config import (
-    Settings,
-)
-from app.core.dependencies import (
-    vector_store,
-)
-
 
 @router.get(
     "/statistics",
@@ -555,6 +559,9 @@ def get_statistics():
 )
 def retrieve_web_images(
     request: ImageRequest,
+    current_user: User = Depends(
+        get_current_user,
+    ),
 ):
     """
     Retrieves relevant web images
@@ -568,12 +575,14 @@ def retrieve_web_images(
 
     conversation = (
         conversation_service.get_conversation(
-            request.conversation_id,
+            user_id=current_user.user_id,
+            conversation_id=request.conversation_id,
         )
     )
 
     query = (
         conversation_service.get_query_for_message(
+            user_id=current_user.user_id,
             conversation_id=request.conversation_id,
             message_id=request.message_id,
         )
@@ -619,19 +628,20 @@ def retrieve_web_images(
     return WebImageResponse(
         images=images,
     )
-
-
 @router.post(
     "/knowledge/animations",
     response_model=AnimationResponse,
 )
 def retrieve_animations(
     request: ImageRequest,
+    current_user: User = Depends(
+        get_current_user,
+    ),
 ):
     """
-    Retrieves relevant educational
-    animations for the selected
-    assistant message.
+    Retrieves relevant animations
+    for the selected assistant
+    message.
     """
 
     logger.info(
@@ -640,12 +650,14 @@ def retrieve_animations(
 
     conversation = (
         conversation_service.get_conversation(
-            request.conversation_id,
+            user_id=current_user.user_id,
+            conversation_id=request.conversation_id,
         )
     )
 
     query = (
         conversation_service.get_query_for_message(
+            user_id=current_user.user_id,
             conversation_id=request.conversation_id,
             message_id=request.message_id,
         )
@@ -685,7 +697,9 @@ def retrieve_animations(
 
     logger.info(
         "Retrieved %d animation(s).",
-        len(animations),
+        len(
+            animations,
+        ),
     )
 
     return AnimationResponse(

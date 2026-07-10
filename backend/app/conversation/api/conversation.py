@@ -16,14 +16,27 @@ from app.conversation.schemas.conversation import (
 )
 from app.conversation.services.container import conversation_service
 
+from app.auth.dependencies.auth_dependency import (
+    get_current_user,
+)
+from app.users.models.user import (
+    User,
+)
+from fastapi import (
+    Depends,
+)
+
 router = APIRouter()
 
 @router.post(
     "/conversation",
     response_model=ConversationResponse,
 )
+
+
 def create_conversation(
     request: ConversationRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Creates a new conversation with a main branch.
@@ -34,6 +47,7 @@ def create_conversation(
     )
 
     conversation = conversation_service.create_conversation(
+        current_user.user_id,
         title=request.title,
     )
 
@@ -56,6 +70,7 @@ def create_conversation(
 )
 def get_conversation(
     conversation_id: UUID,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Returns a conversation by its ID.
@@ -66,7 +81,8 @@ def get_conversation(
     )
 
     conversation = conversation_service.get_conversation(
-        conversation_id
+        current_user.user_id,
+        conversation_id,
     )
 
     logger.info(
@@ -84,6 +100,7 @@ def get_conversation(
 @router.delete("/conversation/{conversation_id}")
 def delete_conversation(
     conversation_id: UUID,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Deletes a conversation.
@@ -94,6 +111,7 @@ def delete_conversation(
     )
 
     conversation_service.delete_conversation(
+        current_user.user_id,
         conversation_id
     )
 
@@ -113,6 +131,7 @@ def delete_conversation(
 def fork_branch(
     conversation_id: UUID,
     request: ForkBranchRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Creates a new branch from an existing branch.
@@ -123,6 +142,7 @@ def fork_branch(
     )
 
     branch = conversation_service.fork_branch(
+        current_user.user_id,
         conversation_id=conversation_id,
         parent_branch_id=request.parent_branch_id,
         fork_message_id=request.fork_message_id,
@@ -147,6 +167,7 @@ def fork_branch(
 def switch_branch(
     conversation_id: UUID,
     request: SwitchBranchRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Switches the active branch of a conversation.
@@ -157,6 +178,7 @@ def switch_branch(
     )
 
     branch = conversation_service.switch_branch(
+        current_user.user_id,
         conversation_id=conversation_id,
         branch_id=request.branch_id,
     )
@@ -177,9 +199,15 @@ def switch_branch(
         ConversationSummaryResponse
     ],
 )
-def get_all_conversations():
+def get_all_conversations(
+    current_user: User = Depends(
+        get_current_user,
+    ),
+):
     """
-    Returns all conversations.
+    Returns all conversations
+    belonging to the authenticated
+    user.
     """
 
     logger.info(
@@ -187,7 +215,9 @@ def get_all_conversations():
     )
 
     conversations = (
-        conversation_service.get_all_conversations()
+        conversation_service.get_all_conversations(
+            current_user.user_id,
+        )
     )
 
     logger.info(
@@ -202,7 +232,7 @@ def get_all_conversations():
             created_at=conversation.created_at,
             updated_at=conversation.updated_at,
             branch_count=len(
-                conversation.branches
+                conversation.branches,
             ),
         )
         for conversation in conversations
@@ -215,6 +245,7 @@ def get_all_conversations():
 )
 def get_branches(
     conversation_id: UUID,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Returns all branches of a conversation.
@@ -226,6 +257,7 @@ def get_branches(
 
     conversation = (
         conversation_service.get_conversation(
+            current_user.user_id,
             conversation_id
         )
     )
@@ -258,6 +290,7 @@ def get_branches(
 def delete_branch(
     conversation_id: UUID,
     branch_id: UUID,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Deletes a branch from a conversation.
@@ -268,6 +301,7 @@ def delete_branch(
     )
 
     conversation_service.delete_branch(
+        current_user.user_id,
         conversation_id=conversation_id,
         branch_id=branch_id,
     )
@@ -287,6 +321,7 @@ def delete_branch(
 def associate_documents(
     conversation_id: UUID,
     request: DocumentAssociationRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Associates one or more documents
@@ -300,6 +335,7 @@ def associate_documents(
 
     conversation = (
         conversation_service.associate_documents(
+            current_user.user_id,
             conversation_id=conversation_id,
             document_ids=request.document_ids,
         )
@@ -322,6 +358,7 @@ def associate_documents(
 )
 def list_associated_documents(
     conversation_id: UUID,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Returns all documents
@@ -334,7 +371,8 @@ def list_associated_documents(
 
     documents = (
         conversation_service.list_associated_documents(
-            conversation_id,
+            current_user.user_id,
+            conversation_id=conversation_id,
         )
     )
 
@@ -369,6 +407,7 @@ def list_associated_documents(
 def remove_document_association(
     conversation_id: UUID,
     document_id: UUID,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Removes a document association
@@ -381,6 +420,7 @@ def remove_document_association(
 
     conversation = (
         conversation_service.remove_document_association(
+            current_user.user_id,
             conversation_id=conversation_id,
             document_id=document_id,
         )
@@ -399,3 +439,6 @@ def remove_document_association(
             in conversation.document_ids
         ],
     }
+    
+    
+

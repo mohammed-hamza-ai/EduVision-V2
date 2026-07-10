@@ -26,6 +26,13 @@ from app.core.config import Settings
 from app.core.dependencies import (
     vector_store,
 )
+from fastapi import (
+    HTTPException,
+    status,
+)
+
+
+
 class DocumentManager:
     """
     Manages the complete
@@ -62,8 +69,73 @@ class DocumentManager:
             vector_store
         )
 
+    def _require_document(
+        self,
+        user_id: UUID,
+        document_id: UUID,
+    ) -> Document:
+        """
+        Retrieves a document and
+        verifies that it belongs
+        to the authenticated user.
+        """
+
+        logger.info(
+            "Validating document ownership."
+        )
+
+        document = (
+            self._get_document(
+                document_id,
+            )
+        )
+
+        if document is None:
+
+            logger.warning(
+                "Document %s not found.",
+                document_id,
+            )
+
+            raise HTTPException(
+                status_code=(
+                    status.HTTP_404_NOT_FOUND
+                ),
+                detail=(
+                    "Document not found."
+                ),
+            )
+
+        if (
+            document.user_id
+            != user_id
+        ):
+
+            logger.warning(
+                "Unauthorized access to document %s.",
+                document_id,
+            )
+
+            raise HTTPException(
+                status_code=(
+                    status.HTTP_403_FORBIDDEN
+                ),
+                detail=(
+                    "You do not have permission "
+                    "to access this document."
+                ),
+            )
+
+        logger.info(
+            "Document ownership verified."
+        )
+
+        return document
+
+
     def ingest_document(
         self,
+        user_id: UUID,
         file_path: str,
     ) -> Document:
         """
@@ -90,6 +162,8 @@ class DocumentManager:
             file_path=file_path,
             document_id=uuid4(),
         )
+        
+        document.user_id = user_id
 
         logger.info(
             "Document parsed successfully: %s",
@@ -97,6 +171,7 @@ class DocumentManager:
         )
 
         return document
+    
 
     def save_document(
         self,
@@ -115,12 +190,14 @@ class DocumentManager:
             document,
         )
 
-    def get_document(
+
+    def _get_document(
         self,
         document_id: UUID,
     ) -> Document | None:
         """
-        Retrieves a document.
+        Retrieves a document from
+        the document store.
         """
 
         logger.info(
@@ -131,6 +208,36 @@ class DocumentManager:
         return self.store.get(
             document_id,
         )
+        
+    def get_document(
+        self,
+        user_id: UUID,
+        document_id: UUID,
+    ) -> Document:
+        """
+        Returns a document after
+        verifying ownership.
+        """
+
+        logger.info(
+            "Retrieving document: %s",
+            document_id,
+        )
+
+        document = (
+            self._require_document(
+                user_id,
+                document_id,
+            )
+        )
+
+        logger.info(
+            "Document retrieved: %s",
+            document_id,
+        )
+
+        return document
+    
 
     def list_documents(
         self,
@@ -165,64 +272,67 @@ class DocumentManager:
         )
 
     def delete_document(
-            self,
-            document_id: UUID,
-        ) -> None:
-            """
-            Deletes a document and all
-            associated resources.
-            """
+        self,
+        user_id: UUID,
+        document_id: UUID,
+    ) -> None:
+        """
+        Deletes a document and all
+        associated resources.
+        """
 
-            logger.info(
-                "Deleting document: %s",
+        logger.info(
+            "Deleting document: %s",
+            document_id,
+        )
+
+        document = (
+            self._require_document(
+                user_id,
                 document_id,
             )
+        )
 
-            document = self.get_document(
-                document_id,
-            )
+        # ----------------------------------
+        # Delete uploaded PDF
+        # ----------------------------------
 
-            if document is None:
+        self._delete_uploaded_file(
+            document,
+        )
 
-                raise EduVisionError(
-                    "Document not found.",
-                    status_code=404,
-                )
+        # ----------------------------------
+        # Delete knowledge vectors
+        # ----------------------------------
 
-            # ----------------------------------
-            # Delete uploaded PDF
-            # ----------------------------------
+        self.vector_store.delete_by_document_id(
+            document_id=str(
+                document.document_id,
+            ),
+            collection=(
+                Settings.KNOWLEDGE_COLLECTION_NAME
+            ),
+        )
 
-            self._delete_uploaded_file(
-                document,
-            )
+        # ----------------------------------
+        # Delete extracted images
+        # ----------------------------------
 
-            # ----------------------------------
-            # Delete knowledge vectors
-            # ----------------------------------
-            
-            self.vector_store.delete_by_document_id(
-                document_id=str(
-                    document.document_id,
-                ),
-                collection=Settings.KNOWLEDGE_COLLECTION_NAME,
-            )
+        self._delete_extracted_images(
+            document,
+        )
 
-            self._delete_extracted_images(
-                document,
-            )
+        # ----------------------------------
+        # Delete document metadata
+        # ----------------------------------
 
-            # ----------------------------------
-            # Delete document metadata
-            # ----------------------------------
+        self.store.delete(
+            document_id,
+        )
 
-            self.store.delete(
-                document_id,
-            )
-
-            logger.info(
-                "Document deleted successfully."
-            )
+        logger.info(
+            "Document deleted successfully."
+        )
 
     def mark_processing(
         self,
@@ -403,3 +513,25 @@ class DocumentManager:
             logger.warning(
                 "Image directory not found."
             )
+            
+            
+    def list_user_documents(
+        self,
+        user_id: UUID,
+    ) -> list[Document]:
+        """
+        Returns all documents
+        belonging to the authenticated
+        user.
+        """
+
+        logger.info(
+            "Listing documents for user: %s",
+            user_id,
+        )
+
+        return [
+            document
+            for document in self.store.list_all()
+            if document.user_id == user_id
+        ]

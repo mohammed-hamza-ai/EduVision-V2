@@ -13,6 +13,7 @@ from app.core.config import (
 from app.core.logger import (
     logger,
 )
+from uuid import UUID
 
 
 class JWTUtils:
@@ -92,13 +93,14 @@ class JWTUtils:
         return payload
     
     
+
     def get_user_id(
-    self,
-    token: str,
-    ) -> str:
+        self,
+        token: str,
+    ) -> UUID:
         """
-        Returns the user ID
-        stored in the JWT.
+        Returns the authenticated
+        user's ID.
         """
 
         payload = (
@@ -107,4 +109,6 @@ class JWTUtils:
             )
         )
 
-        return payload["sub"]
+        return UUID(
+            payload["sub"],
+        )
