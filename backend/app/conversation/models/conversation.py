@@ -12,6 +12,8 @@ class Conversation(BaseModel):
     Represents a conversation containing one or more execution branches.
     """
 
+    user_id: UUID
+
     conversation_id: UUID = Field(default_factory=uuid4)
 
     title: str = "Untitled Conversation"

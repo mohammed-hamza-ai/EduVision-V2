@@ -41,6 +41,10 @@ class Settings:
     
     YOUTUBE_API_KEY: str = os.getenv("YOUTUBE_API_KEY", "")
     
+    GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "")
+    
+    GOOGLE_CLIENT_SECRET: str = os.getenv("GOOGLE_CLIENT_SECRET", "")
+    
 settings = Settings()
 
 # ==============================
@@ -50,7 +54,9 @@ required_settings = {
     "GEMINI_API_KEY": settings.GEMINI_API_KEY,
     "GEMINI_MODEL": settings.GEMINI_MODEL,
     "SERP_API_KEY": settings.SERP_API_KEY,
-    "YOUTUBE_API_KEY": settings.YOUTUBE_API_KEY
+    "YOUTUBE_API_KEY": settings.YOUTUBE_API_KEY,
+    "GOOGLE_CLIENT_ID": settings.GOOGLE_CLIENT_ID,
+    "GOOGLE_CLIENT_SECRET": settings.GOOGLE_CLIENT_SECRET
 }
 
 missing = [key for key, value in required_settings.items() if not value]

@@ -31,7 +31,8 @@ class Document(BaseModel):
     document before it is converted
     into KnowledgeRecords.
     """
-
+    user_id: UUID
+    
     document_id: UUID
 
     filename: str
