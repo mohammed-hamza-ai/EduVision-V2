@@ -224,7 +224,7 @@ async def upload_document(
 
 
 @router.post(
-    "/images",
+    "/images/pdf",
     response_model=list[RetrievedImage],
 )
 def retrieve_relevant_images(
@@ -275,7 +275,8 @@ def retrieve_relevant_images(
 
     images = (
         image_retriever.retrieve(
-            knowledge,
+            knowledge=knowledge,
+            user_id=current_user.user_id,
         )
     )
 
@@ -554,7 +555,7 @@ def get_statistics():
     
     
 @router.post(
-    "/knowledge/images/web",
+    "/images/web",
     response_model=WebImageResponse,
 )
 def retrieve_web_images(
@@ -629,7 +630,7 @@ def retrieve_web_images(
         images=images,
     )
 @router.post(
-    "/knowledge/animations",
+    "/animations",
     response_model=AnimationResponse,
 )
 def retrieve_animations(

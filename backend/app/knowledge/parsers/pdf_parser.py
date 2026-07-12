@@ -18,6 +18,7 @@ class PDFParser(BaseParser):
         self,
         file_path: str,
         document_id: UUID,
+        user_id: UUID,
     ) -> Document:
         """
         Parses a PDF file into a Document.
@@ -132,6 +133,7 @@ class PDFParser(BaseParser):
 
         return Document(
             document_id=document_id,
+            user_id=user_id,
             filename=os.path.basename(
                 file_path
             ),

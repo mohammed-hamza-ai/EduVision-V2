@@ -31,6 +31,9 @@ from fastapi import (
 from app.knowledge.models.document import (
     Document,
 )
+from app.conversation.models.message import (
+    Message,
+)
 
 
 class ConversationService:
@@ -197,11 +200,13 @@ class ConversationService:
             "Storing assistant response."
         )
 
-        self.message_service.add_message(
-            conversation=conversation,
-            branch_id=branch.branch_id,
-            role=MessageRole.ASSISTANT,
-            content=response.response,
+        assistant_message = (
+            self.message_service.add_message(
+                conversation=conversation,
+                branch_id=branch.branch_id,
+                role=MessageRole.ASSISTANT,
+                content=response.response,
+            )
         )
 
         logger.debug(
@@ -242,8 +247,12 @@ class ConversationService:
             "Returning AI response."
         )
 
-        return response
-        
+        return ChatResponse(
+            response=response.response,
+            model=response.model,
+            message_id=assistant_message.message_id,
+        )
+                
     
     def create_conversation(
         self,
@@ -785,3 +794,40 @@ class ConversationService:
         )
 
         return user_message.content
+
+
+    def get_branch_history(
+        self,
+        user_id: UUID,
+        conversation_id: UUID,
+        branch_id: UUID,
+    ) -> list[Message]:
+        """
+        Returns the complete message
+        history of a branch.
+        """
+
+        logger.info(
+            "Retrieving branch history."
+        )
+
+        conversation = (
+            self._require_conversation(
+                user_id,
+                conversation_id,
+            )
+        )
+
+        history = (
+            self.message_service.get_branch_history(
+                conversation=conversation,
+                branch_id=branch_id,
+            )
+        )
+
+        logger.info(
+            "%d message(s) retrieved.",
+            len(history),
+        )
+
+        return history

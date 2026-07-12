@@ -12,6 +12,9 @@ from fastapi.staticfiles import StaticFiles
 from app.auth.api.auth import (
     router as auth_router,
 )
+from fastapi.middleware.cors import (
+    CORSMiddleware,
+)
 
 app = FastAPI(
     title="EduVision V2"
@@ -33,4 +36,17 @@ app.mount(
     "/images",
     StaticFiles(directory="data/images"),
     name="images",
+)
+
+allowed_origins = [
+    "http://localhost:5173",
+    "https://opulent-space-system-q75q9jx67xvwc9qqr-5173.app.github.dev",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )

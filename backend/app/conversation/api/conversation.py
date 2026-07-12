@@ -25,6 +25,10 @@ from app.users.models.user import (
 from fastapi import (
     Depends,
 )
+from app.conversation.schemas.conversation import (
+    BranchHistoryResponse,
+    MessageResponse,
+)
 
 router = APIRouter()
 
@@ -441,4 +445,51 @@ def remove_document_association(
     }
     
     
+@router.get(
+    "/conversation/{conversation_id}/branches/{branch_id}/messages",
+    response_model=BranchHistoryResponse,
+)
+def get_branch_history(
+    conversation_id: UUID,
+    branch_id: UUID,
+    current_user: User = Depends(
+        get_current_user,
+    ),
+):
+    """
+    Returns the complete message
+    history of a branch.
+    """
+
+    logger.info(
+        "Retrieving branch history."
+    )
+
+    messages = (
+        conversation_service.get_branch_history(
+            user_id=current_user.user_id,
+            conversation_id=conversation_id,
+            branch_id=branch_id,
+        )
+    )
+
+    logger.info(
+        "Branch history successfully retrieved."
+    )
+
+    return BranchHistoryResponse(
+        messages=[
+            MessageResponse(
+                message_id=message.message_id,
+                parent_message_id=(
+                    message.parent_message_id
+                ),
+                branch_id=message.branch_id,
+                role=message.role.value,
+                content=message.content,
+                timestamp=message.timestamp,
+            )
+            for message in messages
+        ],
+    )
 

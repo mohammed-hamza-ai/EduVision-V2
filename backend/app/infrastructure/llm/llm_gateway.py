@@ -1,62 +1,99 @@
+from dataclasses import dataclass
+
 from google import genai
 from google.genai import types
-from app.core.logger import logger
-from app.conversation.schemas.chat import ChatResponse
+
 from app.core.config import settings
+from app.core.logger import logger
+
+
+@dataclass
+class LLMResponse:
+    """
+    Internal response returned by
+    the language model gateway.
+    """
+
+    response: str
+    model: str
 
 
 class LLMGateway:
     """
-    Handles all communication with the Gemini API.
+    Handles all communication
+    with the Gemini API.
     """
 
-    def __init__(self):
+    def __init__(
+        self,
+    ) -> None:
+
         self.client = genai.Client(
-            api_key=settings.GEMINI_API_KEY
+            api_key=settings.GEMINI_API_KEY,
         )
 
         self.model = settings.GEMINI_MODEL
 
-    def generate_response(self, prompt: str) -> ChatResponse:
+
+    def generate_response(
+        self,
+        prompt: str,
+    ) -> LLMResponse:
         """
-        Sends a prompt to Gemini and returns the generated response.
+        Sends a prompt to Gemini and
+        returns the generated response.
         """
 
         try:
-            logger.info(f"Calling model: {self.model}")
 
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    temperature=0.7,
-                ),
+            logger.info(
+                "Calling model: %s",
+                self.model,
             )
 
-            logger.info("Response received from Gemini.")
+            response = (
+                self.client.models.generate_content(
+                    model=self.model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=0.7,
+                    ),
+                )
+            )
 
-            return ChatResponse(
+            logger.info(
+                "Response received from Gemini."
+            )
+
+            return LLMResponse(
                 response=response.text,
                 model=self.model,
             )
 
         except Exception:
-            logger.exception("Gemini API Error")
+
+            logger.exception(
+                "Gemini API Error"
+            )
+
             raise
-        
+
+
     def generate_text(
         self,
         prompt: str,
         temperature: float = 0.7,
     ) -> str:
         """
-        Sends a prompt to Gemini and returns
-        the generated text.
+        Sends a prompt to Gemini and
+        returns generated text.
         """
 
         try:
+
             logger.debug(
-                f"Calling model: {self.model}"
+                "Calling model: %s",
+                self.model,
             )
 
             response = (
@@ -76,7 +113,9 @@ class LLMGateway:
             return response.text
 
         except Exception:
+
             logger.exception(
                 "Gemini API Error"
             )
+
             raise

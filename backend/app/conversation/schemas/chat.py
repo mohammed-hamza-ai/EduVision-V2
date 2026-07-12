@@ -21,4 +21,6 @@ class ChatResponse(BaseModel):
 
     model: str
 
+    message_id: UUID
+
     

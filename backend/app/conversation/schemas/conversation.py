@@ -94,3 +94,31 @@ class DocumentAssociationRequest(
     BaseModel,
 ):
     document_ids: list[UUID]
+
+
+class MessageResponse(BaseModel):
+    """
+    Represents a conversation
+    message.
+    """
+
+    message_id: UUID
+
+    parent_message_id: UUID | None
+
+    branch_id: UUID
+
+    role: str
+
+    content: str
+
+    timestamp: datetime
+
+
+class BranchHistoryResponse(BaseModel):
+    """
+    Contains the message history
+    of a branch.
+    """
+
+    messages: list[MessageResponse]

@@ -1,35 +1,42 @@
+from uuid import UUID
+
 from app.ai.prompt_builder import (
     PromptBuilder,
 )
+
 from app.conversation.models.branch import (
     Branch,
 )
-from app.conversation.schemas.chat import (
-    ChatResponse,
-)
-from app.core.logger import (
-    logger,
-)
-from app.infrastructure.llm.llm_gateway import (
-    LLMGateway,
-)
-from app.knowledge.retrievers.knowledge_retriever import (
-    KnowledgeRetriever,
-)
-from app.memory.retrievers.memory_retriever import (
-    MemoryRetriever,
-)
+
 from app.conversation.models.message import (
     Message,
 )
-from uuid import UUID
+
+from app.core.logger import (
+    logger,
+)
+
+from app.infrastructure.llm.llm_gateway import (
+    LLMGateway,
+    LLMResponse,
+)
+
 from app.knowledge.models.retrieval_result import (
     RetrievalResult,
 )
+
 from app.knowledge.retrievers.image_retriever import (
     ImageRetriever,
 )
-from app.knowledge.models.retrieval_context import RetrievalContext
+
+from app.knowledge.retrievers.knowledge_retriever import (
+    KnowledgeRetriever,
+)
+
+from app.memory.retrievers.memory_retriever import (
+    MemoryRetriever,
+)
+
 
 class AIOrchestrator:
     """
@@ -40,10 +47,6 @@ class AIOrchestrator:
     def __init__(
         self,
     ) -> None:
-        """
-        Initializes the AI
-        orchestrator.
-        """
 
         self.llm_gateway = (
             LLMGateway()
@@ -60,18 +63,19 @@ class AIOrchestrator:
         self.memory_retriever = (
             MemoryRetriever()
         )
-        
+
         self.image_retriever = (
             ImageRetriever()
         )
+
 
     def execute(
         self,
         history: list[Message],
         branch: Branch,
         query: str,
-        document_ids: list[UUID] | None = None
-    ) -> ChatResponse:
+        document_ids: list[UUID] | None = None,
+    ) -> LLMResponse:
         """
         Executes the complete
         RAG + Memory workflow.
@@ -92,8 +96,6 @@ class AIOrchestrator:
             )
         )
 
-        
-        
         logger.info(
             "Retrieving relevant memories..."
         )
@@ -110,6 +112,11 @@ class AIOrchestrator:
             )
         )
 
+        logger.info(
+            "Retrieved %d relevant memories.",
+            len(memories),
+        )
+
         prompt = (
             self.prompt_builder.build_prompt(
                 history=history,
@@ -119,43 +126,36 @@ class AIOrchestrator:
         )
 
         logger.info(
-            "Retrieved %d relevant memories.",
-            len(
-                memories,
-            ),
-        )
-        
-        logger.info(
             "Sending prompt to LLM..."
         )
 
         response = (
             self.llm_gateway.generate_response(
-                prompt
+                prompt,
             )
         )
 
         logger.info(
             "LLM response received."
         )
-        
+
         logger.info(
-            "Identifying knowledge sources of the response..."
+            "Identifying knowledge sources "
+            "of the response..."
         )
-        
+
         sources = self._build_sources(
             knowledge,
         )
 
+        response.response += sources
+
         logger.info(
-            "Knowledge sources included in the response."
+            "Knowledge sources included "
+            "in the response."
         )
 
-        response.response += sources
-                        
         return response
-            
-    
 
 
     def _build_sources(

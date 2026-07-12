@@ -13,4 +13,3 @@ class ImageRequest(BaseModel):
     
     message_id: UUID
 
-    query: str

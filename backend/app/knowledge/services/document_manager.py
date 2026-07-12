@@ -161,9 +161,8 @@ class DocumentManager:
         document = parser.parse(
             file_path=file_path,
             document_id=uuid4(),
+            user_id=user_id,
         )
-        
-        document.user_id = user_id
 
         logger.info(
             "Document parsed successfully: %s",

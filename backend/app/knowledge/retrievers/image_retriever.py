@@ -12,7 +12,7 @@ from app.knowledge.models.retrieved_image import (
 from app.knowledge.services.document_manager import (
     DocumentManager,
 )
-
+from uuid import UUID
 
 class ImageRetriever:
     """
@@ -35,6 +35,7 @@ class ImageRetriever:
     def retrieve(
         self,
         knowledge: list[RetrievalResult],
+        user_id: UUID,
     ) -> list[RetrievedImage]:
         """
         Retrieves image references
@@ -56,7 +57,8 @@ class ImageRetriever:
 
             document = (
                 self.document_manager.get_document(
-                    record.document_id,
+                    user_id=user_id,
+                    document_id=record.document_id,
                 )
             )
 
