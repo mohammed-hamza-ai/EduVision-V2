@@ -1,5 +1,42 @@
 # EduVision V2
 
+1. Run backend
+
+From project root:
+
+cd /workspaces/EduVision-V2/backend
+source ../.venv/bin/activate
+uvicorn app.main:app --reload
+
+In a separate terminal, make backend public:
+
+gh codespace ports visibility 8000:public -c "$CODESPACE_NAME"
+2. Run frontend
+
+In another terminal:
+
+cd /workspaces/EduVision-V2/frontend
+npm run dev
+
+Then make frontend public:
+
+gh codespace ports visibility 5173:public -c "$CODESPACE_NAME"
+
+Open:
+
+https://opulent-space-system-q75q9jx67xvwc9qqr-5173.app.github.dev
+If authentication fails
+
+Open browser DevTools → Console and run these two commands:
+
+localStorage.clear();
+
+Then:
+
+location.reload();
+
+After reload, Sign in with Google again.
+
 EduVision V2 is a modular AI-powered learning platform designed to provide intelligent educational assistance through conversational AI, Retrieval-Augmented Generation (RAG), hierarchical long-term memory, and specialized educational tools.
 
 This repository currently contains the backend foundation (Sprint 1).

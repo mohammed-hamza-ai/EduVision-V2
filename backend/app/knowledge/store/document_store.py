@@ -1,5 +1,8 @@
 from uuid import UUID
 
+from app.infrastructure.database.database import (
+    database,
+)
 from app.knowledge.models.document import (
     Document,
 )
@@ -7,49 +10,64 @@ from app.knowledge.models.document import (
 
 class DocumentStore:
     """
-    In-memory storage for
-    documents.
-
-    Replaces the database
-    during early development.
+    Persistent SQLite storage
+    for documents.
     """
-
-    def __init__(
-        self,
-    ) -> None:
-        """
-        Initializes the document
-        store.
-        """
-
-        self._documents: dict[
-            UUID,
-            Document,
-        ] = {}
 
     def save(
         self,
         document: Document,
     ) -> None:
         """
-        Saves a new document.
+        Saves a document.
         """
 
-        self._documents[
-            document.document_id
-        ] = document
+        with database.connect() as connection:
+
+            connection.execute(
+                """
+                INSERT INTO documents (
+                    document_id,
+                    user_id,
+                    filename,
+                    data
+                )
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    str(document.document_id),
+                    str(document.user_id),
+                    document.filename,
+                    document.model_dump_json(),
+                ),
+            )
 
     def get(
         self,
         document_id: UUID,
     ) -> Document | None:
         """
-        Returns a document by
-        its ID.
+        Returns a document by ID.
         """
 
-        return self._documents.get(
-            document_id,
+        with database.connect() as connection:
+
+            row = connection.execute(
+                """
+                SELECT data
+                FROM documents
+                WHERE document_id = ?
+                """,
+                (
+                    str(document_id),
+                ),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        return Document.model_validate_json(
+            row["data"],
         )
 
     def update(
@@ -57,13 +75,27 @@ class DocumentStore:
         document: Document,
     ) -> None:
         """
-        Updates an existing
-        document.
+        Updates a document.
         """
 
-        self._documents[
-            document.document_id
-        ] = document
+        with database.connect() as connection:
+
+            connection.execute(
+                """
+                UPDATE documents
+                SET
+                    user_id = ?,
+                    filename = ?,
+                    data = ?
+                WHERE document_id = ?
+                """,
+                (
+                    str(document.user_id),
+                    document.filename,
+                    document.model_dump_json(),
+                    str(document.document_id),
+                ),
+            )
 
     def delete(
         self,
@@ -73,82 +105,113 @@ class DocumentStore:
         Deletes a document.
         """
 
-        self._documents.pop(
-            document_id,
-            None,
-        )
+        with database.connect() as connection:
+
+            connection.execute(
+                """
+                DELETE FROM documents
+                WHERE document_id = ?
+                """,
+                (
+                    str(document_id),
+                ),
+            )
 
     def list_all(
         self,
     ) -> list[Document]:
         """
-        Returns all stored
-        documents.
+        Returns all documents.
         """
 
-        return list(
-            self._documents.values()
-        )
+        with database.connect() as connection:
+
+            rows = connection.execute(
+                """
+                SELECT data
+                FROM documents
+                """
+            ).fetchall()
+
+        return [
+            Document.model_validate_json(
+                row["data"],
+            )
+            for row in rows
+        ]
 
     def exists(
         self,
         document_id: UUID,
     ) -> bool:
-        """
-        Returns True if the
-        document exists.
-        """
 
-        return (
-            document_id
-            in self._documents
-        )
+        with database.connect() as connection:
+
+            row = connection.execute(
+                """
+                SELECT 1
+                FROM documents
+                WHERE document_id = ?
+                """,
+                (
+                    str(document_id),
+                ),
+            ).fetchone()
+
+        return row is not None
 
     def count(
         self,
     ) -> int:
-        """
-        Returns the total number
-        of stored documents.
-        """
 
-        return len(
-            self._documents
-        )
+        with database.connect() as connection:
+
+            row = connection.execute(
+                """
+                SELECT COUNT(*) AS count
+                FROM documents
+                """
+            ).fetchone()
+
+        return row["count"]
 
     def clear(
         self,
     ) -> None:
-        """
-        Removes all stored
-        documents.
-        """
 
-        self._documents.clear()
+        with database.connect() as connection:
+
+            connection.execute(
+                """
+                DELETE FROM documents
+                """
+            )
 
     def get_by_filename(
         self,
         filename: str,
     ) -> Document | None:
-        """
-        Returns the first document
-        matching the filename.
-        """
 
-        for document in (
-            self._documents.values()
-        ):
+        with database.connect() as connection:
 
-            if (
-                document.filename
-                == filename
-            ):
+            row = connection.execute(
+                """
+                SELECT data
+                FROM documents
+                WHERE filename = ?
+                LIMIT 1
+                """,
+                (
+                    filename,
+                ),
+            ).fetchone()
 
-                return document
+        if row is None:
+            return None
 
-        return None
+        return Document.model_validate_json(
+            row["data"],
+        )
 
 
-document_store = (
-    DocumentStore()
-)
+document_store = DocumentStore()

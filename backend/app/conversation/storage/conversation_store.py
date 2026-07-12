@@ -1,57 +1,180 @@
 from uuid import UUID
 
-from app.conversation.models.conversation import Conversation
+from app.conversation.models.conversation import (
+    Conversation,
+)
+from app.infrastructure.database.database import (
+    database,
+)
 
 
 class ConversationStore:
     """
-    In-memory storage for conversations.
-    Replaces the database during early development.
+    Persistent SQLite storage
+    for conversations.
     """
 
-    def __init__(self):
-        self._conversations: dict[UUID, Conversation] = {}
-
-    def save(self, conversation: Conversation) -> None:
+    def save(
+        self,
+        conversation: Conversation,
+    ) -> None:
         """
         Saves a new conversation.
         """
 
-        self._conversations[conversation.conversation_id] = conversation
+        with database.connect() as connection:
 
-    def get(self, conversation_id: UUID) -> Conversation | None:
+            connection.execute(
+                """
+                INSERT INTO conversations (
+                    conversation_id,
+                    user_id,
+                    data
+                )
+                VALUES (?, ?, ?)
+                """,
+                (
+                    str(
+                        conversation.conversation_id
+                    ),
+                    str(
+                        conversation.user_id
+                    ),
+                    conversation.model_dump_json(),
+                ),
+            )
+
+    def get(
+        self,
+        conversation_id: UUID,
+    ) -> Conversation | None:
         """
-        Returns a conversation by its ID.
+        Returns a conversation by ID.
         """
 
-        return self._conversations.get(conversation_id)
+        with database.connect() as connection:
 
-    def update(self, conversation: Conversation) -> None:
+            row = connection.execute(
+                """
+                SELECT data
+                FROM conversations
+                WHERE conversation_id = ?
+                """,
+                (
+                    str(
+                        conversation_id
+                    ),
+                ),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        return Conversation.model_validate_json(
+            row["data"],
+        )
+
+    def update(
+        self,
+        conversation: Conversation,
+    ) -> None:
         """
         Updates an existing conversation.
         """
 
-        self._conversations[conversation.conversation_id] = conversation
+        with database.connect() as connection:
 
-    def delete(self, conversation_id: UUID) -> None:
+            connection.execute(
+                """
+                UPDATE conversations
+                SET
+                    user_id = ?,
+                    data = ?
+                WHERE conversation_id = ?
+                """,
+                (
+                    str(
+                        conversation.user_id
+                    ),
+                    conversation.model_dump_json(),
+                    str(
+                        conversation.conversation_id
+                    ),
+                ),
+            )
+
+    def delete(
+        self,
+        conversation_id: UUID,
+    ) -> None:
         """
         Deletes a conversation.
         """
 
-        self._conversations.pop(conversation_id, None)
+        with database.connect() as connection:
 
-    def list_all(self) -> list[Conversation]:
+            connection.execute(
+                """
+                DELETE FROM conversations
+                WHERE conversation_id = ?
+                """,
+                (
+                    str(
+                        conversation_id
+                    ),
+                ),
+            )
+
+    def list_all(
+        self,
+    ) -> list[Conversation]:
         """
-        Returns all stored conversations.
+        Returns all conversations.
         """
 
-        return list(self._conversations.values())
-    
-    def exists(self, conversation_id: UUID) -> bool:
+        with database.connect() as connection:
+
+            rows = connection.execute(
+                """
+                SELECT data
+                FROM conversations
+                """
+            ).fetchall()
+
+        return [
+            Conversation.model_validate_json(
+                row["data"],
+            )
+            for row in rows
+        ]
+
+    def exists(
+        self,
+        conversation_id: UUID,
+    ) -> bool:
         """
-        Returns True if the conversation exists.
+        Returns True if the
+        conversation exists.
         """
 
-        return conversation_id in self._conversations
-    
-conversation_store = ConversationStore()
+        with database.connect() as connection:
+
+            row = connection.execute(
+                """
+                SELECT 1
+                FROM conversations
+                WHERE conversation_id = ?
+                """,
+                (
+                    str(
+                        conversation_id
+                    ),
+                ),
+            ).fetchone()
+
+        return row is not None
+
+
+conversation_store = (
+    ConversationStore()
+)
