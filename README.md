@@ -37,6 +37,11 @@ location.reload();
 
 After reload, Sign in with Google again.
 
+
+
+fuser -k 5173/tcp
+fuser -k 8000/tcp
+
 EduVision V2 is a modular AI-powered learning platform designed to provide intelligent educational assistance through conversational AI, Retrieval-Augmented Generation (RAG), hierarchical long-term memory, and specialized educational tools.
 
 This repository currently contains the backend foundation (Sprint 1).

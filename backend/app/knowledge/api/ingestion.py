@@ -59,12 +59,16 @@ from app.auth.dependencies.auth_dependency import (
 from app.users.models.user import (
     User,
 )
+import fitz
 
 
 router = APIRouter(
     prefix="/knowledge",
     tags=["Knowledge"],
 )
+
+MAX_PDF_SIZE_MB = 20
+MAX_PDF_PAGES = 25
 
 document_manager = (
     DocumentManager()
@@ -124,6 +128,81 @@ async def upload_document(
         shutil.copyfileobj(
             file.file,
             buffer,
+        )
+
+        file_size_mb = (
+            file_path.stat().st_size
+            / (1024 * 1024)
+        )
+
+        if file_size_mb > MAX_PDF_SIZE_MB:
+
+            file_path.unlink(
+                missing_ok=True,
+            )
+
+            logger.warning(
+                "PDF rejected. File size: %.2f MB",
+                file_size_mb,
+            )
+
+            raise HTTPException(
+                status_code=413,
+                detail=(
+                    "PDF exceeds the "
+                    f"{MAX_PDF_SIZE_MB} MB "
+                    "demo limit."
+                ),
+            )
+
+
+        try:
+
+            with fitz.open(
+                file_path,
+            ) as pdf:
+
+                page_count = len(
+                    pdf,
+                )
+
+        except Exception:
+
+            file_path.unlink(
+                missing_ok=True,
+            )
+
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid PDF file.",
+            )
+
+
+        if page_count > MAX_PDF_PAGES:
+
+            file_path.unlink(
+                missing_ok=True,
+            )
+
+            logger.warning(
+                "PDF rejected. Page count: %d",
+                page_count,
+            )
+
+            raise HTTPException(
+                status_code=413,
+                detail=(
+                    "PDF exceeds the "
+                    f"{MAX_PDF_PAGES}-page "
+                    "demo limit."
+                ),
+            )
+
+
+        logger.info(
+            "PDF validated: %.2f MB, %d pages.",
+            file_size_mb,
+            page_count,
         )
 
     document = None

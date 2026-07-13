@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 
 from google import genai
-from google.genai import types
 
 from app.core.config import settings
 from app.core.logger import logger
@@ -55,15 +54,30 @@ class LLMGateway:
                 self.client.models.generate_content(
                     model=self.model,
                     contents=prompt,
-                    config=types.GenerateContentConfig(
-                        temperature=0.7,
-                    ),
+                    
                 )
             )
 
             logger.info(
                 "Response received from Gemini."
             )
+
+            usage = response.usage_metadata
+
+            if usage is not None:
+                logger.info(
+                    "Gemini token usage | "
+                    "Input: %s | "
+                    "Output: %s | "
+                    "Thinking: %s | "
+                    "Total: %s",
+                    usage.prompt_token_count or 0,
+                    usage.candidates_token_count or 0,
+                    usage.thoughts_token_count or 0,
+                    usage.total_token_count or 0,
+                )
+
+            
 
             return LLMResponse(
                 response=response.text,
@@ -82,7 +96,6 @@ class LLMGateway:
     def generate_text(
         self,
         prompt: str,
-        temperature: float = 0.7,
     ) -> str:
         """
         Sends a prompt to Gemini and
@@ -100,15 +113,28 @@ class LLMGateway:
                 self.client.models.generate_content(
                     model=self.model,
                     contents=prompt,
-                    config=types.GenerateContentConfig(
-                        temperature=temperature,
-                    ),
+                    
                 )
             )
 
             logger.debug(
                 "Text generated successfully."
             )
+
+            usage = response.usage_metadata
+
+            if usage is not None:
+                logger.info(
+                    "Gemini token usage | "
+                    "Input: %s | "
+                    "Output: %s | "
+                    "Thinking: %s | "
+                    "Total: %s",
+                    usage.prompt_token_count or 0,
+                    usage.candidates_token_count or 0,
+                    usage.thoughts_token_count or 0,
+                    usage.total_token_count or 0,
+                )
 
             return response.text
 
