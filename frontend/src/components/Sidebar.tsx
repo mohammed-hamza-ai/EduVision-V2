@@ -2,6 +2,7 @@ import type {
   ConversationSummary,
 } from "../types/conversation";
 
+
 interface SidebarProps {
   conversations: ConversationSummary[];
   activeConversationId: string | null;
@@ -12,7 +13,9 @@ interface SidebarProps {
   onDeleteConversation: (
     conversationId: string,
   ) => void;
+  onClose: () => void;
 }
+
 
 export function Sidebar({
   conversations,
@@ -20,10 +23,23 @@ export function Sidebar({
   onSelectConversation,
   onCreateConversation,
   onDeleteConversation,
+  onClose,
 }: SidebarProps) {
   return (
-    <aside>
-      <h2>EduVision</h2>
+    <aside className="conversation-sidebar">
+      <div className="sidebar-header">
+        <h2>
+          EduVision
+        </h2>
+
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close conversations"
+        >
+          ×
+        </button>
+      </div>
 
       <button
         type="button"

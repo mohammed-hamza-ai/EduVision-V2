@@ -116,6 +116,11 @@ export function ChatPage() {
     setIsMediaLoading,
   ] = useState(false);
 
+  const [
+    isSidebarOpen,
+    setIsSidebarOpen,
+  ] = useState(true);
+
 
   function clearMedia() {
     setPdfImages([]);
@@ -490,21 +495,37 @@ export function ChatPage() {
 
   return (
     <main>
-      <Sidebar
-        conversations={conversations}
-        activeConversationId={
-          activeConversationId
-        }
-        onSelectConversation={
-          handleSelectConversation
-        }
-        onCreateConversation={
-          handleCreateConversation
-        }
-        onDeleteConversation={
-          handleDeleteConversation
-        }
-      />
+      {isSidebarOpen ? (
+        <Sidebar
+          conversations={conversations}
+          activeConversationId={
+            activeConversationId
+          }
+          onSelectConversation={
+            handleSelectConversation
+          }
+          onCreateConversation={
+            handleCreateConversation
+          }
+          onDeleteConversation={
+            handleDeleteConversation
+          }
+          onClose={() =>
+            setIsSidebarOpen(false)
+          }
+        />
+      ) : (
+        <button
+          type="button"
+          className="sidebar-toggle-floating"
+          onClick={() =>
+            setIsSidebarOpen(true)
+          }
+          aria-label="Open conversations"
+        >
+          ☰
+        </button>
+      )}
 
       <section>
         {activeConversationId ? (
