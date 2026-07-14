@@ -250,35 +250,29 @@ article[data-role] > div button {
 /* ---------------------------------
    Chat Input
 --------------------------------- */
+@media (max-width: 800px) {
+  main > section {
+    width: 100%;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 14px;
+    padding-bottom: 100px;
+  }
 
-main > section > form {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  gap: 10px;
-  padding: 16px 0;
-  background: #0d0d12;
+  main > section > form {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 900;
+
+    width: 100%;
+    padding: 12px 14px;
+
+    background: #0d0d12;
+    border-top: 1px solid #292932;
+  }
 }
-
-main > section > form input {
-  flex: 1;
-  padding: 13px 16px;
-  color: #e8e8ec;
-  background: #191921;
-  border: 1px solid #343440;
-  border-radius: 12px;
-  outline: none;
-}
-
-main > section > form input:focus {
-  border-color: #7777bb;
-}
-
-main > section > form button {
-  padding: 12px 20px;
-}
-
-
 /* ---------------------------------
    Media Panel
 --------------------------------- */
@@ -363,11 +357,26 @@ main:not(:has(aside)) p {
 
 @media (max-width: 800px) {
   main {
-    grid-template-columns: 200px minmax(0, 1fr);
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100vh;
   }
 
   main > section {
+    width: 100%;
+    height: 100vh;
     padding: 14px;
+  }
+
+  main > aside.conversation-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: min(85vw, 320px);
+    height: 100vh;
+    overflow-y: auto;
   }
 
   figure,
