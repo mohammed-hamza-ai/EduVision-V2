@@ -5,7 +5,7 @@ import type {
 } from "../types/conversation";
 
 const API_BASE_URL = (
-  "https://opulent-space-system-q75q9jx67xvwc9qqr-8000.app.github.dev"
+  "https://cuddly-umbrella-q75q9jx674vjcx777-8001.app.github.dev"
 );
 
 const TOKEN_KEY = "eduvision_token";

@@ -5,22 +5,31 @@
 From project root:
 
 cd /workspaces/EduVision-V2/backend
-source ../.venv/bin/activate
-uvicorn app.main:app --reload
+
+source .env
+
+cd ..
+
+source .venv/bin/activate
+
+uvicorn app.main:app --host 0.0.0.0 --port 8001
 
 In a separate terminal, make backend public:
 
-gh codespace ports visibility 8000:public -c "$CODESPACE_NAME"
+gh codespace ports visibility 8001:public -c "$CODESPACE_NAME"
 2. Run frontend
 
 In another terminal:
 
 cd /workspaces/EduVision-V2/frontend
-npm run dev
+
+npm install
+
+npm run dev -- --host 0.0.0.0 --port 5174
 
 Then make frontend public:
 
-gh codespace ports visibility 5173:public -c "$CODESPACE_NAME"
+gh codespace ports visibility 5174:public -c "$CODESPACE_NAME"
 
 Open:
 
@@ -38,8 +47,8 @@ location.reload();
 After reload, Sign in with Google again.
 
 
+cd
 
-fuser -k 5173/tcp
 fuser -k 8000/tcp
 
 EduVision V2 is a modular AI-powered learning platform designed to provide intelligent educational assistance through conversational AI, Retrieval-Augmented Generation (RAG), hierarchical long-term memory, and specialized educational tools.

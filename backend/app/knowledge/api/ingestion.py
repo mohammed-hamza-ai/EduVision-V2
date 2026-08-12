@@ -68,7 +68,7 @@ router = APIRouter(
 )
 
 MAX_PDF_SIZE_MB = 20
-MAX_PDF_PAGES = 25
+MAX_PDF_PAGES = 100
 
 document_manager = (
     DocumentManager()

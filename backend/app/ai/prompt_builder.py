@@ -193,4 +193,6 @@ class PromptBuilder:
             "Assistant:"
         )
 
+        print(prompt)
+
         return prompt

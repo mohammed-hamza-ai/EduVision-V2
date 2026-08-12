@@ -41,6 +41,7 @@ app.mount(
 allowed_origins = [
     "http://localhost:5173",
     "https://opulent-space-system-q75q9jx67xvwc9qqr-5173.app.github.dev",
+    "https://cuddly-umbrella-q75q9jx674vjcx777-5174.app.github.dev",
 ]
 
 app.add_middleware(
