@@ -357,3 +357,10 @@ EduVision is built around the idea that learning should be an interactive proces
 Educational material provides the knowledge, but learners need ways to explore, question, connect and revisit that knowledge.
 
 The project aims to bring these capabilities together through contextual AI, structured knowledge retrieval and flexible conversations.
+
+
+## Achievements & Recognition
+
+**Student Project Programme (SPP) 2026 — Selected Project**
+
+EduVision was selected for the Student Project Programme (SPP), among 427 projects from across Karnataka. The project progressed to the demonstration phase and was presented at the SPP event in Mandya, Karnataka, in 2026.
