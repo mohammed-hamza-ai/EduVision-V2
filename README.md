@@ -51,9 +51,10 @@ The architecture is designed to keep individual components independent, making i
 
 The following diagram illustrates the overall system design, including the conversation lifecycle, AI execution, RAG ingestion and the planned memory architecture.
 
-![EduVision V2 Architecture](architecture/architecture.png)
+![EduVision Architecture](architecture/architecture.png)
 
-*Note: The hierarchical memory component shown in the architecture represents planned functionality and is not yet implemented.*
+[View / Download Editable Excalidraw Diagram](architecture/architecture.excalidraw)
+
 
 ### Architectural Components
 
