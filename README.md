@@ -1,235 +1,358 @@
 # EduVision V2
+### An AI-powered learning environment with contextual knowledge retrieval and branching conversations.
 
-1. Run backend
+EduVision V2 is an AI-powered learning platform designed to make interactions with educational material more contextual, interactive and adaptable.
 
-From project root:
+The platform combines conversational AI, Retrieval-Augmented Generation (RAG), document processing and conversation management to create a learning environment where users can interact with their uploaded study material rather than simply retrieve isolated answers.
 
-cd /workspaces/EduVision-V2/backend
-
-source .env
-
-cd ..
-
-source .venv/bin/activate
-
-uvicorn app.main:app --host 0.0.0.0 --port 8001
-
-In a separate terminal, make backend public:
-
-gh codespace ports visibility 8001:public -c "$CODESPACE_NAME"
-2. Run frontend
-
-In another terminal:
-
-cd /workspaces/EduVision-V2/frontend
-
-npm install
-
-npm run dev -- --host 0.0.0.0 --port 5174
-
-Then make frontend public:
-
-gh codespace ports visibility 5174:public -c "$CODESPACE_NAME"
-
-Open:
-
-https://opulent-space-system-q75q9jx67xvwc9qqr-5173.app.github.dev
-If authentication fails
-
-Open browser DevTools → Console and run these two commands:
-
-localStorage.clear();
-
-Then:
-
-location.reload();
-
-After reload, Sign in with Google again.
-
-
-cd
-
-fuser -k 8000/tcp
-
-EduVision V2 is a modular AI-powered learning platform designed to provide intelligent educational assistance through conversational AI, Retrieval-Augmented Generation (RAG), hierarchical long-term memory, and specialized educational tools.
-
-This repository currently contains the backend foundation (Sprint 1).
+Unlike conventional chat interfaces, EduVision introduces **conversation branching**, allowing users to explore different lines of reasoning without losing their original conversation.
 
 ---
 
-## Sprint 1 Features
+## Key Features
 
-- FastAPI backend setup
-- Gemini API integration
-- Modular architecture
-- AI Orchestrator
-- Prompt Builder
-- LLM Gateway
-- Conversation Service
-- Request/Response validation using Pydantic
-- Centralized configuration management
-- Application logging
-- Interactive API documentation (Swagger)
+### 1. Context-Aware Conversations
+- Conversational interface powered by Google's Gemini models.
+- Contextual prompt construction using conversation history.
+- Modular AI orchestration and LLM integration.
+- Separation of AI execution from conversation management.
+
+### 2. Conversation Management and Branching
+- Create and manage multiple conversations.
+- Fork conversations to explore alternative lines of reasoning.
+- Switch between conversation branches.
+- Maintain a shared message graph.
+- Preserve independent conversation paths after branching.
+
+### 3. Retrieval-Augmented Generation (RAG)
+- Upload educational PDF documents.
+- Extract and process document content.
+- Divide content into smaller, meaningful chunks.
+- Enrich chunks with generated summaries and keywords.
+- Generate embeddings using BGE.
+- Store and retrieve knowledge using ChromaDB.
+- Retrieve relevant document context for AI responses.
+
+### 4. Contextual Learning Resources
+- Image retrieval and integration.
+- Web-based image retrieval.
+- Animation and video-related resource retrieval.
+- Contextual knowledge presentation through the frontend.
+
+---
+
+## Architecture
+
+EduVision follows a modular architecture that separates user interaction, conversation management, AI execution, knowledge processing and infrastructure.
+
+The architecture is designed to keep individual components independent, making it easier to extend the system without tightly coupling the entire application.
+
+### System Architecture
+
+The following diagram illustrates the overall system design, including the conversation lifecycle, AI execution, RAG ingestion and the planned memory architecture.
+
+![EduVision V2 Architecture](architecture/architecture.png)
+
+*Note: The hierarchical memory component shown in the architecture represents planned functionality and is not yet implemented.*
+
+### Architectural Components
+
+| Component | Responsibility |
+|---|---|
+| React Frontend | User interface and interaction |
+| FastAPI Backend | API layer and request handling |
+| Conversation Service | Conversation lifecycle and coordination |
+| Branch Manager | Conversation branching and branch management |
+| Message Service | Message creation and graph traversal |
+| AI Orchestrator | Coordinates AI execution |
+| Prompt Builder | Constructs contextual prompts |
+| LLM Gateway | Handles communication with language models |
+| Knowledge Service | Document ingestion and knowledge retrieval |
+| Vector Store | Stores and retrieves document embeddings |
+| Embedding Gateway | Provides embedding generation |
+
+### Design Decisions
+
+**Separation of concerns**
+
+Conversation management, AI orchestration and knowledge processing are maintained as separate responsibilities.
+
+**Branch-based conversations**
+
+Instead of treating conversations as strictly linear histories, EduVision uses a shared message graph. This allows users to explore alternative directions while retaining previous discussion paths.
+
+**LLM abstraction**
+
+The LLM Gateway separates model communication from the rest of the application, making it easier to change or extend model integrations.
+
+**Modular retrieval pipeline**
+
+Document parsing, chunking, enrichment, embedding and retrieval are handled through separate components.
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Backend | Python, FastAPI |
+| Language Models | Google Gemini |
+| Embeddings | BAAI BGE |
+| Vector Database | ChromaDB |
+| Document Processing | PyMuPDF |
+| Data Validation | Pydantic |
+| Authentication | Google OAuth, JWT |
+| Database | SQLite |
+| API Server | Uvicorn |
 
 ---
 
 ## Project Structure
 
 ```text
-backend_app/
+EduVision-V2/
 │
-├── api/                # API endpoints
-├── agents/             # AI orchestration logic
-├── core/               # Core components (config, logger, prompt builder, LLM gateway)
-├── schemas/            # Request and response schemas
-├── services/           # Business logic
-└── main.py             # Application entry point
+├── architecture/
+│
+├── backend/
+│   └── app/
+│       ├── ai/
+│       │   ├── orchestrator.py
+│       │   └── prompt_builder.py
+│       │
+│       ├── auth/
+│       │   ├── api/
+│       │   ├── dependencies/
+│       │   ├── models/
+│       │   ├── services/
+│       │   └── utils/
+│       │
+│       ├── conversation/
+│       │   ├── api/
+│       │   ├── models/
+│       │   ├── schemas/
+│       │   ├── services/
+│       │   └── storage/
+│       │
+│       ├── infrastructure/
+│       │   ├── database/
+│       │   ├── embeddings/
+│       │   ├── image_search/
+│       │   ├── llm/
+│       │   ├── vector_db/
+│       │   └── video_search/
+│       │
+│       ├── knowledge/
+│       │   ├── api/
+│       │   ├── builders/
+│       │   ├── chunkers/
+│       │   ├── embedders/
+│       │   ├── enrichers/
+│       │   ├── extractors/
+│       │   ├── parsers/
+│       │   ├── processors/
+│       │   ├── retrievers/
+│       │   └── services/
+│       │
+│       ├── memory/
+│       │
+│       ├── users/
+│       │
+│       ├── core/
+│       └── main.py
+│
+├── frontend/
+│   └── src/
+│       ├── api/
+│       ├── components/
+│       ├── hooks/
+│       ├── pages/
+│       ├── styles/
+│       └── types/
+│
+├── requirements.txt
+├── .gitignore
+└── README.md
 ```
 
 ---
 
-## Technology Stack
+## Getting Started
 
-- Python 3.12+
-- FastAPI
-- Google Gemini API
-- Pydantic
-- Uvicorn
-- python-dotenv
+### Prerequisites
 
----
+- Python 3.10+
+- Node.js and npm
+- Git
+- Google Gemini API key
+- Google OAuth credentials
 
-## Installation
-
-### Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd eduvision-v2
+git clone https://github.com/mohammed-hamza-ai/EduVision-V2.git
+cd EduVision-V2
 ```
 
-### Create a virtual environment
+### 2. Backend Setup
+
+Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it
-
-Windows
-
-```bash
-.venv\Scripts\activate
-```
-
-Linux / macOS
+Linux/macOS:
 
 ```bash
 source .venv/bin/activate
 ```
 
----
+Windows:
 
-### Install dependencies
+```powershell
+.venv\Scripts\activate
+```
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-## Environment Variables
+### 3. Environment Configuration
 
 Create a `.env` file in the project root.
 
+Configure the following variables:
+
 ```env
-GEMINI_API_KEY=YOUR_API_KEY
-GEMINI_MODEL=gemini-2.5-flash-lite
+GEMINI_API_KEY=
+GEMINI_MODEL=
+
+SERP_API_KEY=
+YOUTUBE_API_KEY=
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+JWT_SECRET=
+
+FRONTEND_ORIGINS=http://localhost:5173
+DEBUG=True
 ```
 
----
+Add your own credentials. Never commit API keys, OAuth secrets or other sensitive configuration.
 
-## Running the Application
+### 4. Start the Backend
 
 ```bash
-uvicorn backend_app.main:app --reload
+cd backend
+uvicorn app.main:app --reload
 ```
 
-Server:
+The backend will be available at:
 
-```
-http://127.0.0.1:8000
+```text
+http://localhost:8000
 ```
 
-Swagger UI:
+FastAPI documentation:
 
+```text
+http://localhost:8000/docs
 ```
-http://127.0.0.1:8000/docs
+
+### 5. Frontend Setup
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+```
+
+Create a `.env` file inside the frontend directory:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+VITE_GOOGLE_CLIENT_ID=
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+The frontend will be available at:
+
+```text
+http://localhost:5173
 ```
 
 ---
 
-## Current Request Flow
+## Current Development Status
 
-```
-User
-   │
-   ▼
-FastAPI API
-   │
-   ▼
-Conversation Service
-   │
-   ▼
-AI Orchestrator
-   │
-   ▼
-Prompt Builder
-   │
-   ▼
-LLM Gateway
-   │
-   ▼
-Gemini API
-   │
-   ▼
-Response
-```
+EduVision V2 is being developed incrementally, with a focus on modular architecture and extensibility.
+
+| Feature | Status |
+|---|---|
+| React frontend | Implemented |
+| FastAPI backend | Implemented |
+| Google authentication | Implemented |
+| Multiple conversations | Implemented |
+| Conversation branching | Implemented |
+| Shared message graph | Implemented |
+| AI orchestration | Implemented |
+| Contextual prompt construction | Implemented |
+| PDF ingestion | Implemented |
+| Document chunking | Implemented |
+| Summary and keyword enrichment | Implemented |
+| Embedding generation | Implemented |
+| ChromaDB integration | Implemented |
+| Knowledge retrieval | Implemented |
+| Image and animation retrieval components | Developed |
+| Hierarchical memory | Planned |
+| DOCX parsing | Not implemented |
+
+*Implementation status describes the current development state; individual components may still require further testing and refinement.*
 
 ---
 
 ## Roadmap
 
-### Sprint 1 ✅
-- Backend architecture
-- Gemini integration
-- AI Orchestrator
-- Prompt Builder
-- Conversation Service
-- Logging
-- Configuration management
+### 1. Context and Memory
+- Complete hierarchical memory architecture.
+- Integrate memory creation and retrieval into conversation execution.
+- Improve long-term contextual understanding.
 
-### Sprint 2
-- Conversation management
-- Branch management
-- Conversation persistence
-- Message models
+### 2. Knowledge Processing
+- Extend document format support.
+- Improve document structure extraction.
+- Improve retrieval quality and relevance.
+- Explore advanced retrieval strategies and reranking.
 
-### Sprint 3
-- Retrieval-Augmented Generation (RAG)
+### 3. AI Capabilities
+- Expand tool integration.
+- Improve orchestration and execution workflows.
+- Explore agent-based workflows.
+- Improve response latency and contextual efficiency.
 
-### Sprint 4
-- Hierarchical memory system
-
-### Sprint 5
-- Educational AI tools
-- Quiz generation
-- Roadmap generation
-- Translation
-- Image and animation retrieval
+### 4. Evaluation
+- Evaluate retrieval quality.
+- Measure response relevance and contextual accuracy.
+- Test conversation branching and context preservation.
+- Evaluate system performance and reliability.
 
 ---
 
-## License
+## Project Philosophy
 
-This project is currently under development.
+EduVision is built around the idea that learning should be an interactive process.
+
+Educational material provides the knowledge, but learners need ways to explore, question, connect and revisit that knowledge.
+
+The project aims to bring these capabilities together through contextual AI, structured knowledge retrieval and flexible conversations.
