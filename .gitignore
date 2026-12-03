@@ -74,5 +74,12 @@ data/
 images/
 
 # Runtime data
-backend/data/
-backend/logs/
+backend/data/*
+!backend/data/
+!backend/data/images/
+backend/data/images/*
+!backend/data/images/.gitkeep
+
+# Logs
+backend/logs/*
+!backend/logs/.gitkeep
