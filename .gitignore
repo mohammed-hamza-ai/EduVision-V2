@@ -68,10 +68,6 @@ tmp/
 
 sprints.txt
 
-__pycache__/
-
-data/
-images/
 
 # Runtime data
 backend/data/*

@@ -9,6 +9,13 @@ Unlike conventional chat interfaces, EduVision introduces **conversation branchi
 
 ---
 
+
+## Achievements & Recognition
+
+**Student Project Programme (SPP) 2026 — Selected Project**
+
+EduVision was selected for the Student Project Programme (SPP), among 427 projects from across Karnataka. The project progressed to the demonstration phase and was presented at the SPP event in Mandya, Karnataka, in 2026.
+
 ## Key Features
 
 ### 1. Context-Aware Conversations
@@ -315,9 +322,9 @@ EduVision V2 is being developed incrementally, with a focus on modular architect
 | Embedding generation | Implemented |
 | ChromaDB integration | Implemented |
 | Knowledge retrieval | Implemented |
-| Image and animation retrieval components | Developed |
+| Image and animation retrieval components | Implemented |
 | Hierarchical memory | Planned |
-| DOCX parsing | Not implemented |
+| DOCX parsing | Planned |
 
 *Implementation status describes the current development state; individual components may still require further testing and refinement.*
 
@@ -359,8 +366,3 @@ Educational material provides the knowledge, but learners need ways to explore, 
 The project aims to bring these capabilities together through contextual AI, structured knowledge retrieval and flexible conversations.
 
 
-## Achievements & Recognition
-
-**Student Project Programme (SPP) 2026 — Selected Project**
-
-EduVision was selected for the Student Project Programme (SPP), among 427 projects from across Karnataka. The project progressed to the demonstration phase and was presented at the SPP event in Mandya, Karnataka, in 2026.
