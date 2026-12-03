@@ -3,9 +3,7 @@ import type {
   TokenResponse,
 } from "../types/auth";
 
-const API_BASE_URL = (
-  "https://cuddly-umbrella-q75q9jx674vjcx777-8001.app.github.dev"
-);
+import { API_BASE_URL } from "../config";
 
 export async function loginWithGoogle(
   idToken: string,

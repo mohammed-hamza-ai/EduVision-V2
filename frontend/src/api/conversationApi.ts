@@ -4,9 +4,7 @@ import type {
   CreateConversationRequest,
 } from "../types/conversation";
 
-const API_BASE_URL = (
-  "https://cuddly-umbrella-q75q9jx674vjcx777-8001.app.github.dev"
-);
+import { API_BASE_URL } from "../config";
 
 const TOKEN_KEY = "eduvision_token";
 
