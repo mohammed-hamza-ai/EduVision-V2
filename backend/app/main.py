@@ -15,6 +15,7 @@ from app.auth.api.auth import (
 from fastapi.middleware.cors import (
     CORSMiddleware,
 )
+import os
 
 app = FastAPI(
     title="EduVision V2"
@@ -39,9 +40,9 @@ app.mount(
 )
 
 allowed_origins = [
-    "http://localhost:5173",
-    "https://opulent-space-system-q75q9jx67xvwc9qqr-5173.app.github.dev",
-    "https://cuddly-umbrella-q75q9jx674vjcx777-5174.app.github.dev",
+    origin.strip()
+    for origin in os.getenv("FRONTEND_ORIGINS", "").split(",")
+    if origin.strip()
 ]
 
 app.add_middleware(
