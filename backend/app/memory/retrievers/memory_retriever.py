@@ -42,7 +42,7 @@ class MemoryRetriever:
         self,
         query: str,
         conversation_id: UUID,
-        branch_id: UUID,
+        memory_ranges: list[dict],
         top_k: int = 5,
     ) -> list[MemoryRetrievalResult]:
         """
@@ -53,6 +53,42 @@ class MemoryRetriever:
         logger.info(
             "Retrieving memories..."
         )
+
+        if not memory_ranges:
+            logger.info("No eligible memory ranges.")
+            return []
+
+        range_filters = [
+            {
+                "$and": [
+                    {"branch_id": str(segment["branch_id"])},
+                    {"interaction_index": {"$gte": segment["start"]}},
+                    {"interaction_index": {"$lte": segment["end"]}},
+                ]
+            }
+            for segment in memory_ranges
+        ]
+
+        if len(range_filters) == 1:
+            memory_filter = range_filters[0]["$and"]
+
+        else:
+            memory_filter = [
+                {"conversation_id": str(conversation_id)},
+                {"$or": range_filters},
+            ]
+
+            memory_filter = {"$and": memory_filter}
+
+        if len(range_filters) == 1:
+            where = {
+                "$and": [
+                    {"conversation_id": str(conversation_id)},
+                    *memory_filter,
+                ]
+            }
+        else:
+            where = memory_filter
 
         query_embedding = (
             self.embedding_gateway.generate_embedding(
@@ -65,20 +101,7 @@ class MemoryRetriever:
                 embedding=query_embedding,
                 top_k=top_k,
                 collection=settings.MEMORY_COLLECTION_NAME,
-                where={
-                    "$and": [
-                        {
-                            "conversation_id": str(
-                                conversation_id,
-                            ),
-                        },
-                        {
-                            "branch_id": str(
-                                branch_id,
-                            ),
-                        },
-                    ],
-                },
+                where = where
             )
         )
 

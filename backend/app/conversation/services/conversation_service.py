@@ -156,6 +156,13 @@ class ConversationService:
             )
         )
 
+        memory_ranges = (
+            self.message_service.get_branch_interaction_ranges(
+                conversation=conversation,
+                branch_id=branch.branch_id,
+            )
+        )
+
         logger.debug(
             "Using active branch: %s",
             branch.branch_id,
@@ -189,6 +196,7 @@ class ConversationService:
                 branch=branch,
                 query=user_message,
                 document_ids=conversation.document_ids,
+                memory_ranges=memory_ranges,
             )
         )
 

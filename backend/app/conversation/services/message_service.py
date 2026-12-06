@@ -366,3 +366,65 @@ class MessageService:
         )
 
         return len(history) // 2
+
+
+    def get_branch_interaction_ranges(
+        self,
+        conversation: Conversation,
+        branch_id: UUID,
+    ) -> list[dict[str, UUID | int]]:
+        """
+        Returns the interaction index ranges for each
+        branch represented in the active branch history.
+        """
+
+        history = self.get_branch_history(
+            conversation,
+            branch_id,
+        )
+
+        if len(history) % 2 != 0:
+            raise EduVisionError(
+                MESSAGE_GRAPH_CORRUPTED_ERROR,
+                status_code=400,
+            )
+
+        ranges: list[dict[str, UUID | int]] = []
+
+        for index in range(0, len(history), 2):
+
+            user_message = history[index]
+            assistant_message = history[index + 1]
+
+            # Validate interaction structure
+            if (
+                user_message.role != MessageRole.USER
+                or assistant_message.role != MessageRole.ASSISTANT
+                or user_message.branch_id != assistant_message.branch_id
+            ):
+                raise EduVisionError(
+                    MESSAGE_GRAPH_CORRUPTED_ERROR,
+                    status_code=400,
+                )
+
+            current_branch_id = user_message.branch_id
+            interaction_index = (index // 2) + 1
+
+            # Extend the previous range if it belongs
+            # to the same originating branch.
+            if (
+                ranges
+                and ranges[-1]["branch_id"] == current_branch_id
+            ):
+                ranges[-1]["end"] = interaction_index
+
+            else:
+                ranges.append(
+                    {
+                        "branch_id": current_branch_id,
+                        "start": interaction_index,
+                        "end": interaction_index,
+                    }
+                )
+
+        return ranges

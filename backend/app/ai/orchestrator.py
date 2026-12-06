@@ -75,6 +75,7 @@ class AIOrchestrator:
         branch: Branch,
         query: str,
         document_ids: list[UUID] | None = None,
+        memory_ranges: list[dict] | None = None,
     ) -> LLMResponse:
         """
         Executes the complete
@@ -106,9 +107,7 @@ class AIOrchestrator:
                 conversation_id=(
                     branch.conversation_id
                 ),
-                branch_id=(
-                    branch.branch_id
-                ),
+                memory_ranges=memory_ranges or [],
             )
         )
 
