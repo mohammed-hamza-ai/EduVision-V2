@@ -104,24 +104,4 @@ class AuthService:
         )
         
         
-    def get_user_by_email(
-        self,
-        email: str,
-    ) -> User | None:
-        """
-        Retrieves a user by
-        email address.
-        """
-
-        for user in (
-            self.users.values()
-        ):
-
-            if (
-                user.email
-                == email
-            ):
-
-                return user
-
-        return None
+    

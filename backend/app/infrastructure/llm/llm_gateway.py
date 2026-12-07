@@ -5,6 +5,7 @@ from google import genai
 from app.core.config import settings
 from app.core.logger import logger
 
+from google.genai import types
 
 @dataclass
 class LLMResponse:
@@ -27,13 +28,31 @@ class LLMGateway:
         self,
     ) -> None:
 
+        retry_options = types.HttpRetryOptions(
+            attempts=3,
+            initial_delay=1.0,
+            max_delay=8.0,
+            http_status_codes=[
+                408,
+                429,
+                500,
+                502,
+                503,
+                504,
+            ],
+        )
+
         self.client = genai.Client(
             api_key=settings.GEMINI_API_KEY,
+            http_options=types.HttpOptions(
+                timeout=60_000,
+                retry_options=retry_options,
+            ),
         )
 
         self.model = settings.GEMINI_MODEL
 
-
+D
     def generate_response(
         self,
         prompt: str,

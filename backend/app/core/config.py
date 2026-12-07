@@ -45,9 +45,20 @@ class Settings:
     
     GOOGLE_CLIENT_SECRET: str = os.getenv("GOOGLE_CLIENT_SECRET", "")
 
-    JWT_SECRET: str = os.getenv("JWT_SECRET", "")
+    JWT_SECRET = os.getenv("JWT_SECRET")
+
+    if not JWT_SECRET:
+        raise ValueError(
+            "JWT_SECRET environment variable is required."
+        )
+
+    if len(JWT_SECRET) < 32:
+        raise ValueError(
+            "JWT_SECRET must contain at least 32 characters."
+        )
+        
     JWT_ALGORITHM: str = "HS256"
-    JWT_EXPIRATION_MINUTES: int = 10080
+    JWT_EXPIRATION_MINUTES: int = 259200
     
 settings = Settings()
 

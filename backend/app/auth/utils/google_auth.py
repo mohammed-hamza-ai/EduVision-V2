@@ -37,6 +37,15 @@ class GoogleAuth:
             )
         )
 
+        if payload.get("email_verified") is not True:
+            raise ValueError("Google email is not verified.")
+
+        if not payload.get("sub"):
+            raise ValueError("Missing Google user ID.")
+
+        if not payload.get("email"):
+            raise ValueError("Missing email address.")
+
         logger.info(
             "Google ID token verified "
             "for %s.",

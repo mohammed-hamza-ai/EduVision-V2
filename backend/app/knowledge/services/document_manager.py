@@ -162,7 +162,7 @@ class DocumentManager:
 
         document = parser.parse(
             file_path=file_path,
-            document_id=uuid4(),
+            document_id=document_id,
             user_id=user_id,
             original_filename = original_filename,
         )

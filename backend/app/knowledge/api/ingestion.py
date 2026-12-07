@@ -95,7 +95,7 @@ animation_retriever = (
 @router.post(
     "/upload",
 )
-async def upload_document(
+def upload_document(
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user)
 ):
@@ -311,9 +311,7 @@ async def upload_document(
 
         raise HTTPException(
             status_code=500,
-            detail=str(
-                exception,
-            ),
+            detail="Document ingestion failed.",
         )
 
 
@@ -537,7 +535,11 @@ def delete_document(
 @router.get(
     "/statistics",
 )
-def get_statistics():
+def get_statistics(
+        current_user: User = Depends(
+            get_current_user,
+        ),
+    ):
     """
     Returns system statistics
     for the knowledge base.
