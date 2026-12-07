@@ -34,6 +34,7 @@ from app.knowledge.models.document import (
 from app.conversation.models.message import (
     Message,
 )
+from app.usage.usage_manager import usage_manager
 
 
 class ConversationService:
@@ -190,15 +191,32 @@ class ConversationService:
             )
         )
         
-        response = (
-            self.orchestrator.execute(
+        reserved = usage_manager.reserve_usage(
+            user_id=user_id,
+            service="gemini",
+        )
+
+        if not reserved:
+            raise HTTPException(
+                status_code=429,
+                detail="You have reached your lifetime Gemini request limit (50).",
+            )
+
+        try:
+            response = self.orchestrator.execute(
                 history=history,
                 branch=branch,
                 query=user_message,
                 document_ids=conversation.document_ids,
                 memory_ranges=memory_ranges,
             )
-        )
+
+        except Exception:
+            usage_manager.refund_usage(
+                user_id=user_id,
+                service="gemini",
+            )
+            raise
 
         logger.info(
             "Conversation response generated."

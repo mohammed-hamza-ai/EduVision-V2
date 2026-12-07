@@ -52,7 +52,7 @@ class LLMGateway:
 
         self.model = settings.GEMINI_MODEL
 
-D
+
     def generate_response(
         self,
         prompt: str,

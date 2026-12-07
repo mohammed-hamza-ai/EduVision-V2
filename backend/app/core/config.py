@@ -59,7 +59,24 @@ class Settings:
         
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRATION_MINUTES: int = 259200
+
+    ADMIN_EMAILS: list[str] = [
+        email.strip().lower()
+        for email in os.getenv(
+            "ADMIN_EMAILS",
+            "",
+        ).split(",")
+        if email.strip()
+    ]
     
+    GEMINI_USER_LIMIT: int = int(
+        os.getenv("GEMINI_USER_LIMIT")
+    )
+
+    YOUTUBE_USER_LIMIT: int = int(
+        os.getenv("YOUTUBE_USER_LIMIT")
+    )
+
 settings = Settings()
 
 # ==============================
@@ -71,7 +88,8 @@ required_settings = {
     "SERP_API_KEY": settings.SERP_API_KEY,
     "YOUTUBE_API_KEY": settings.YOUTUBE_API_KEY,
     "GOOGLE_CLIENT_ID": settings.GOOGLE_CLIENT_ID,
-    "GOOGLE_CLIENT_SECRET": settings.GOOGLE_CLIENT_SECRET
+    "GOOGLE_CLIENT_SECRET": settings.GOOGLE_CLIENT_SECRET,
+    "ADMIN_EMAILS": settings.ADMIN_EMAILS
 }
 
 missing = [key for key, value in required_settings.items() if not value]

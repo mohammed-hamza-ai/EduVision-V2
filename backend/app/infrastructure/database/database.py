@@ -40,6 +40,8 @@ class Database:
             sqlite3.Row
         )
 
+        connection.execute("PRAGMA foreign_keys = ON")
+
         return connection
 
     def initialize(
@@ -95,6 +97,20 @@ class Database:
                 ON documents (user_id)
                 """
             )
+
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS user_usage (
+                    user_id TEXT PRIMARY KEY,
+                    gemini_requests INTEGER NOT NULL DEFAULT 0,
+                    youtube_searches INTEGER NOT NULL DEFAULT 0,
+                    FOREIGN KEY (user_id)
+                        REFERENCES users (user_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
 
 
 database = Database()
