@@ -17,7 +17,10 @@ from app.knowledge.builders.knowledge_builder import (
 from app.knowledge.services.document_manager import (
     DocumentManager,
 )
-from uuid import UUID
+from uuid import (
+    UUID, 
+    uuid4,
+)
 from app.core.config import (
     Settings,
 )
@@ -115,10 +118,28 @@ async def upload_document(
         exist_ok=True,
     )
 
-    file_path = (
-        upload_directory
-        / file.filename
-    )
+    # Preserve the original filename for display
+    original_filename = Path(
+        (file.filename or "").replace("\\", "/")
+    ).name
+
+    if not original_filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid filename.",
+        )
+
+    if Path(original_filename).suffix.lower() != ".pdf":
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF files are supported.",
+        )
+
+    # Generate document identity
+    document_id = uuid4()
+
+    # Generate physical storage filename
+    file_path = upload_directory / f"{document_id}.pdf"
 
     with open(
         file_path,
@@ -213,17 +234,11 @@ async def upload_document(
         # Parse document
         # ---------------------------------
 
-        document = (
-            document_manager.ingest_document(
-                user_id=current_user.user_id,
-                file_path=str(
-                    file_path,
-                ),
-            )
-        )
-
-        document.file_path = str(
-            file_path,
+        document = document_manager.ingest_document(
+            user_id=current_user.user_id,
+            document_id=document_id,
+            file_path=str(file_path),
+            original_filename=original_filename,
         )
 
         # ---------------------------------

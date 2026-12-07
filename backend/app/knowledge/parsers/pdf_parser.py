@@ -19,6 +19,7 @@ class PDFParser(BaseParser):
         file_path: str,
         document_id: UUID,
         user_id: UUID,
+        original_filename: str,
     ) -> Document:
         """
         Parses a PDF file into a Document.
@@ -104,9 +105,7 @@ class PDFParser(BaseParser):
             title = pdf_metadata.get("title")
 
             if not title:
-                title = os.path.splitext(
-                    os.path.basename(file_path)
-                )[0]
+                title = os.path.splitext(original_filename)[0]
 
             metadata = DocumentMetadata(
                 title=title,
@@ -134,9 +133,7 @@ class PDFParser(BaseParser):
         return Document(
             document_id=document_id,
             user_id=user_id,
-            filename=os.path.basename(
-                file_path
-            ),
+            filename=original_filename,
             file_type="pdf",
             metadata=metadata,
             pages=pages,

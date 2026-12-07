@@ -137,6 +137,8 @@ class DocumentManager:
         self,
         user_id: UUID,
         file_path: str,
+        document_id: UUID,
+        original_filename: str,
     ) -> Document:
         """
         Parses a document into its
@@ -162,8 +164,11 @@ class DocumentManager:
             file_path=file_path,
             document_id=uuid4(),
             user_id=user_id,
+            original_filename = original_filename,
         )
 
+        document.file_path = file_path
+        
         logger.info(
             "Document parsed successfully: %s",
             document.document_id,
