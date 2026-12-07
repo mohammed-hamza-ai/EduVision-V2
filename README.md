@@ -190,7 +190,7 @@ EduVision-V2/
 
 ### Prerequisites
 
-- Python 3.10+
+- Python 3.11+
 - Node.js and npm
 - Git
 - Google Gemini API key

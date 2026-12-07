@@ -33,6 +33,14 @@ export async function sendMessage(
   );
 
   if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+
+    if (response.status === 429) {
+      throw new Error(
+        errorData?.detail ||
+        "You've reached your lifetime chat limit of 50 requests.",
+      );
+    }
     throw new Error(
       "Failed to send message.",
     );
