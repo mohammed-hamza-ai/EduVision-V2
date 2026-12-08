@@ -10,6 +10,13 @@ from app.knowledge.models.animation import (
 from app.knowledge.models.retrieval_result import (
     RetrievalResult,
 )
+from uuid import UUID
+
+from fastapi import HTTPException
+
+from app.usage.usage_manager import (
+    usage_manager,
+)
 
 
 class AnimationRetriever:

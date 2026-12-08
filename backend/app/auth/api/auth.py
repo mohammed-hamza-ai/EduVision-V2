@@ -70,12 +70,6 @@ def google_login(
             detail="Invalid or expired Google ID token.",
         )
 
-    user, token = (
-        auth_service.authenticate(
-            request.id_token,
-        )
-    )
-
     logger.info(
         "User %s authenticated.",
         user.email,

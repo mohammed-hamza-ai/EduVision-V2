@@ -104,6 +104,8 @@ class Database:
                     user_id TEXT PRIMARY KEY,
                     gemini_requests INTEGER NOT NULL DEFAULT 0,
                     youtube_searches INTEGER NOT NULL DEFAULT 0,
+                    pdf_uploads INTEGER NOT NULL DEFAULT 0,
+                    pdf_uploads_in_progress INTEGER NOT NULL DEFAULT 0,
                     FOREIGN KEY (user_id)
                         REFERENCES users (user_id)
                         ON DELETE CASCADE
@@ -111,6 +113,29 @@ class Database:
                 """
             )
 
+            # Add missing columns to existing databases
+            columns = {
+                row[1]
+                for row in connection.execute(
+                    "PRAGMA table_info(user_usage)"
+                ).fetchall()
+            }
+
+            if "pdf_uploads" not in columns:
+                connection.execute(
+                    """
+                    ALTER TABLE user_usage
+                    ADD COLUMN pdf_uploads INTEGER NOT NULL DEFAULT 0
+                    """
+                )
+
+            if "pdf_uploads_in_progress" not in columns:
+                connection.execute(
+                    """
+                    ALTER TABLE user_usage
+                    ADD COLUMN pdf_uploads_in_progress INTEGER NOT NULL DEFAULT 0
+                    """
+                )
 
 
 database = Database()

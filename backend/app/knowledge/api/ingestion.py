@@ -63,7 +63,7 @@ from app.users.models.user import (
     User,
 )
 import fitz
-
+from app.usage.usage_manager import usage_manager
 
 router = APIRouter(
     prefix="/knowledge",
@@ -226,6 +226,22 @@ def upload_document(
             page_count,
         )
 
+        # ---------------------------------
+        # Reserve PDF upload allowance
+        # ---------------------------------
+
+        reserved = usage_manager.begin_pdf_upload(
+            current_user.user_id
+        )
+
+        if not reserved:
+            file_path.unlink(missing_ok=True)
+
+            raise HTTPException(
+                status_code=429,
+                detail="You have reached your lifetime PDF upload limit of 2.",
+            )
+
     document = None
 
     try:
@@ -278,6 +294,10 @@ def upload_document(
             ),
         )
 
+        usage_manager.complete_pdf_upload(
+            current_user.user_id
+        )
+
         logger.info(
             "Knowledge ingestion completed for %s",
             file.filename,
@@ -297,17 +317,28 @@ def upload_document(
             "status": document.status.value,
         }
 
-    except Exception as exception:
+    except HTTPException:
+        if document is not None:
+            document_manager.mark_failed(document)
 
-        logger.exception(
-            "Knowledge ingestion failed.",
+        usage_manager.cancel_pdf_upload(
+            current_user.user_id
         )
 
-        if document is not None:
+        file_path.unlink(missing_ok=True)
+        raise
 
-            document_manager.mark_failed(
-                document,
-            )
+    except Exception:
+        logger.exception("Knowledge ingestion failed.")
+
+        if document is not None:
+            document_manager.mark_failed(document)
+
+        usage_manager.cancel_pdf_upload(
+            current_user.user_id
+        )
+
+        file_path.unlink(missing_ok=True)
 
         raise HTTPException(
             status_code=500,

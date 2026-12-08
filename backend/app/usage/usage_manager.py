@@ -89,16 +89,6 @@ class UsageManager:
                 (str(user_id),),
             )
 
-            check = connection.execute(
-                """
-                SELECT * FROM user_usage
-                WHERE user_id = ?
-                """,
-                (str(user_id),),
-            ).fetchone()
-
-            print("DEBUG AFTER UPDATE:", dict(check))
-
         logger.info(
             "%s usage reserved for user %s",
             service,
@@ -148,7 +138,7 @@ class UsageManager:
 
             row = connection.execute(
                 """
-                SELECT gemini_requests, youtube_searches
+                SELECT gemini_requests, youtube_searches, pdf_uploads, pdf_uploads_in_progress
                 FROM user_usage
                 WHERE user_id = ?
                 """,
@@ -159,9 +149,126 @@ class UsageManager:
             return {
                 "gemini_requests": 0,
                 "youtube_searches": 0,
+                "pdf_uploads": 0,
+                "pdf_uploads_in_progess": 0,
             }
 
         return dict(row)
+
+    
+    def begin_pdf_upload(self, user_id: UUID) -> bool:
+        with database.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+
+            user = connection.execute(
+                "SELECT email FROM users WHERE user_id = ?",
+                (str(user_id),),
+            ).fetchone()
+
+            if user is None:
+                raise ValueError("User not found.")
+
+            if is_admin(user["email"]):
+                return True
+
+            connection.execute(
+                """
+                INSERT OR IGNORE INTO user_usage (user_id)
+                VALUES (?)
+                """,
+                (str(user_id),),
+            )
+
+            usage = connection.execute(
+                """
+                SELECT pdf_uploads, pdf_uploads_in_progress
+                FROM user_usage
+                WHERE user_id = ?
+                """,
+                (str(user_id),),
+            ).fetchone()
+
+            if (
+                usage["pdf_uploads"]
+                + usage["pdf_uploads_in_progress"]
+                >= settings.PDF_USER_LIMIT
+            ):
+                logger.warning(
+                    "PDF upload limit reached for user %s",
+                    user_id,
+                )
+                return False
+
+            connection.execute(
+                """
+                UPDATE user_usage
+                SET pdf_uploads_in_progress =
+                    pdf_uploads_in_progress + 1
+                WHERE user_id = ?
+                """,
+                (str(user_id),),
+            )
+
+        logger.info("PDF upload reserved for user %s", user_id)
+        return True
+
+
+    def complete_pdf_upload(self, user_id: UUID) -> None:
+        with database.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+
+            user = connection.execute(
+                "SELECT email FROM users WHERE user_id = ?",
+                (str(user_id),),
+            ).fetchone()
+
+            if user is None:
+                raise ValueError("User not found.")
+
+            if is_admin(user["email"]):
+                return
+
+            connection.execute(
+                """
+                UPDATE user_usage
+                SET
+                    pdf_uploads = pdf_uploads + 1,
+                    pdf_uploads_in_progress =
+                        MAX(pdf_uploads_in_progress - 1, 0)
+                WHERE user_id = ?
+                """,
+                (str(user_id),),
+            )
+
+        logger.info("PDF upload completed for user %s", user_id)
+
+
+    def cancel_pdf_upload(self, user_id: UUID) -> None:
+        with database.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+
+            user = connection.execute(
+                "SELECT email FROM users WHERE user_id = ?",
+                (str(user_id),),
+            ).fetchone()
+
+            if user is None:
+                raise ValueError("User not found.")
+
+            if is_admin(user["email"]):
+                return
+
+            connection.execute(
+                """
+                UPDATE user_usage
+                SET pdf_uploads_in_progress =
+                    MAX(pdf_uploads_in_progress - 1, 0)
+                WHERE user_id = ?
+                """,
+                (str(user_id),),
+            )
+
+        logger.info("PDF upload cancelled for user %s", user_id)
 
 
 usage_manager = UsageManager()

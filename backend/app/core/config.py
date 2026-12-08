@@ -77,6 +77,10 @@ class Settings:
         os.getenv("YOUTUBE_USER_LIMIT")
     )
 
+    PDF_USER_LIMIT: int = int(
+    os.getenv("PDF_USER_LIMIT")
+)
+
 settings = Settings()
 
 # ==============================
