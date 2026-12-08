@@ -236,19 +236,38 @@ Create a `.env` file in the project root.
 Configure the following variables:
 
 ```env
-GEMINI_API_KEY=
-GEMINI_MODEL=
+# Gemini
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=your_gemini_model
 
-SERP_API_KEY=
-YOUTUBE_API_KEY=
+# Search APIs
+SERP_API_KEY=your_serpapi_key
+YOUTUBE_API_KEY=your_youtube_api_key
 
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
+# Google Authentication
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
 
-JWT_SECRET=
+# JWT
+JWT_SECRET=replace_with_a_random_secret_at_least_32_characters
 
-FRONTEND_ORIGINS=http://localhost:5173
-DEBUG=True
+# Application
+DEBUG=False
+
+# Database
+CHROMA_DB_PATH=./database/chroma_db
+MEMORY_DB_PATH=./database/memory_db
+
+# Frontend
+FRONTEND_ORIGINS=http://localhost:5174
+
+# Admin
+ADMIN_EMAILS=admin@example.com
+
+# Usage Limits
+GEMINI_USER_LIMIT=50
+YOUTUBE_USER_LIMIT=50
+PDF_USER_LIMIT=2
 ```
 
 Add your own credentials. Never commit API keys, OAuth secrets or other sensitive configuration.
@@ -284,8 +303,11 @@ npm install
 Create a `.env` file inside the frontend directory:
 
 ```env
-VITE_API_BASE_URL=http://localhost:8000
-VITE_GOOGLE_CLIENT_ID=
+VITE_GOOGLE_CLIENT_ID=your_google_client_id
+
+VITE_API_BASE_URL=http://localhost:8001
+
+VITE_FRONTEND_URL=http://localhost:5174
 ```
 
 Start the development server:
